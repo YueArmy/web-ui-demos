@@ -77,54 +77,40 @@
       color: white;
     }
 
-    /* ========== ヘッダー（説明エリア） ========== */
-    .guide-header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      padding: 30px 20px;
-      text-align: center;
-    }
-
-    .guide-header h1 {
-      font-size: 1.8rem;
-      margin-bottom: 8px;
-    }
-
-    .guide-header p {
-      opacity: 0.9;
-      font-size: 0.95rem;
-    }
-
-    .mode-toggle {
-      margin-top: 16px;
+    .site-nav-center {
       display: flex;
-      justify-content: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .mode-btn {
-      padding: 8px 20px;
-      border: 2px solid white;
+      padding: 6px 14px;
+      border: 1px solid rgba(255,255,255,0.3);
       background: transparent;
-      color: white;
-      border-radius: 20px;
+      color: #aaa;
+      border-radius: 16px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 12px;
       transition: all 0.2s;
     }
 
-    .mode-btn:hover, .mode-btn.active {
-      background: white;
-      color: #764ba2;
+    .mode-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-color: transparent;
     }
 
     /* ========== メインコンテナ ========== */
     .main-container {
       display: flex;
-      gap: 20px;
-      padding: 20px;
-      max-width: 1400px;
-      margin: 0 auto;
+      gap: 0;
+      padding: 0;
       transition: all 0.3s ease;
+      height: calc(100vh - 50px);
     }
 
     .main-container.fullscreen {
@@ -170,9 +156,9 @@
     .demo-frame {
       flex: 1;
       background: white;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      border-radius: 0;
+      overflow-y: auto;
+      box-shadow: none;
       position: relative;
       transition: all 0.3s ease;
     }
@@ -234,12 +220,9 @@
     .legend-panel {
       width: 320px;
       background: #16213e;
-      border-radius: 12px;
-      padding: 20px;
-      max-height: calc(100vh - 180px);
+      border-radius: 0;
+      padding: 16px;
       overflow-y: auto;
-      position: sticky;
-      top: 20px;
     }
 
     .legend-panel h2 {
@@ -305,6 +288,7 @@
       color: #333;
       min-height: 600px;
       position: relative;
+      width: 100%;
     }
 
     /* 各要素の共通スタイル（ラベル表示モード） */
@@ -481,8 +465,6 @@
     .demo-main-layout {
       --label-color: #3498db;
       display: flex;
-      max-width: 1200px;
-      margin: 0 auto;
       padding: 30px 20px;
       gap: 30px;
     }
@@ -675,8 +657,8 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 30px;
-      max-width: 1200px;
-      margin: 0 auto 30px;
+      margin-bottom: 30px;
+      padding: 0 20px;
     }
 
     .demo-footer-col {
@@ -711,8 +693,6 @@
       text-align: center;
       font-size: 0.85rem;
       opacity: 0.7;
-      max-width: 1200px;
-      margin: 0 auto;
     }
 
     /* ========== Floating Elements Demo ========== */
@@ -794,25 +774,19 @@
   <!-- サイトナビゲーション -->
   <nav class="site-nav">
     <div class="site-nav-brand">
-      <a href="index.html">← 目次に戻る</a>
+      <a href="index.html">🏠 ホーム</a>
       <span class="site-nav-title">/ ページ構造マップ</span>
+    </div>
+    <div class="site-nav-center">
+      <button class="mode-btn" onclick="setMode('clean')">通常表示</button>
+      <button class="mode-btn active" onclick="setMode('label')">ホバーでラベル</button>
+      <button class="mode-btn" onclick="setMode('all')">全ラベル表示</button>
     </div>
     <div class="site-nav-links">
       <a href="ui-anatomy-guide.html" class="active">🗺️ 構造マップ</a>
       <a href="ui-components-demo.html">🧩 パーツ集</a>
     </div>
   </nav>
-
-  <!-- ガイドヘッダー -->
-  <div class="guide-header">
-    <h1>UI構造マップ</h1>
-    <p>ページ全体の構成要素を視覚的に理解する</p>
-    <div class="mode-toggle">
-      <button class="mode-btn" onclick="setMode('clean')">通常表示</button>
-      <button class="mode-btn active" onclick="setMode('label')">ホバーでラベル</button>
-      <button class="mode-btn" onclick="setMode('all')">全ラベル表示</button>
-    </div>
-  </div>
 
   <div class="main-container" id="mainContainer">
     <!-- フルスクリーン操作ボタン -->
