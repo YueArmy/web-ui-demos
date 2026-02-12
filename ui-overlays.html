@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UI百科事典 - オーバーレイ</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <style>
+    /* ========== Page Accent Override ========== */
+    :root {
+      --accent-start: #f093fb;
+      --accent-end: #f5576c;
+    }
+
+    .legend-panel h2 {
+      color: #f093fb;
+    }
+
+    .legend-item:hover {
+      background: rgba(240, 147, 251, 0.1);
+    }
+
+    .legend-item.active {
+      background: rgba(240, 147, 251, 0.2);
+      border: 1px solid #f093fb;
+    }
+
+    .site-nav-links a.active {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+
+    /* ========== Dark Mode Toggle ========== */
+    .dark-mode-toggle {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 10000;
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #eee;
+      padding: 10px 16px;
+      border-radius: 24px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      backdrop-filter: blur(8px);
+    }
+
+    .dark-mode-toggle:hover {
+      background: rgba(0,0,0,0.8);
+      border-color: rgba(255,255,255,0.4);
+    }
+
+    /* ========== Modal ========== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      color: #333;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 80vh;
+      overflow: auto;
+      animation: modalIn 0.25s ease;
+    }
+
+    @keyframes modalIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 1.1rem;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #666;
+      padding: 0;
+      margin: 0;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* ========== Drawer ========== */
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 9998;
+    }
+
+    .drawer-overlay.active {
+      display: block !important;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -300px;
+      width: 300px;
+      height: 100%;
+      background: white;
+      transition: right 0.3s ease;
+      z-index: 9999;
+      padding: 20px;
+      color: #333;
+      box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+    }
+
+    .drawer.active {
+      right: 0 !important;
+    }
+
+    .drawer h3 {
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .drawer ul {
+      list-style: none;
+    }
+
+    .drawer li {
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+
+    .drawer li:hover {
+      color: #1a73e8;
+    }
+
+    /* ========== Dropdown ========== */
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      min-width: 160px;
+      z-index: 100;
+      animation: dropdownIn 0.15s ease;
+    }
+
+    @keyframes dropdownIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dropdown.active .dropdown-menu { display: block; }
+    .dropdown-item { padding: 10px 16px; cursor: pointer; color: #333; }
+    .dropdown-item:hover { background: #f8f9fa; }
+
+    /* ========== Tooltip ========== */
+    .tooltip-demo {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tooltip-demo .tooltip-text {
+      visibility: hidden;
+      background: #323232;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      position: absolute;
+      bottom: 120%;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .tooltip-demo .tooltip-text::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border: 5px solid transparent;
+      border-top-color: #323232;
+    }
+
+    .tooltip-demo:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* ========== Popover ========== */
+    .popover-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .popover {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      color: #333;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+      min-width: 260px;
+      z-index: 200;
+    }
+
+    @keyframes popoverIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(4px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    .popover::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -8px;
+      border: 8px solid transparent;
+      border-top-color: white;
+    }
+
+    .popover.active {
+      display: block;
+      animation: popoverIn 0.2s ease;
+    }
+
+    .popover-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid #eee;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .popover-close {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #999;
+      padding: 0;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .popover-close:hover {
+      color: #333;
+    }
+
+    .popover-body {
+      padding: 14px 18px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #555;
+    }
+
+    .popover-footer {
+      padding: 10px 18px 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .popover-footer button {
+      font-size: 12px;
+      padding: 6px 14px;
+    }
+
+    /* ========== Bottom Sheet ========== */
+    .bottom-sheet-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+    }
+
+    .bottom-sheet-overlay.active {
+      display: block;
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      bottom: -100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+      background: white;
+      color: #333;
+      border-radius: 16px 16px 0 0;
+      z-index: 1001;
+      transition: bottom 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 -4px 30px rgba(0,0,0,0.2);
+    }
+
+    .bottom-sheet.active {
+      bottom: 0;
+    }
+
+    .bottom-sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: #ccc;
+      border-radius: 2px;
+      margin: 12px auto 0;
+    }
+
+    .bottom-sheet-header {
+      padding: 16px 20px 8px;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .bottom-sheet-body {
+      padding: 8px 20px 20px;
+    }
+
+    .bottom-sheet-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .bottom-sheet-item:last-child {
+      border-bottom: none;
+    }
+
+    .bottom-sheet-item:hover {
+      color: #1a73e8;
+    }
+
+    .bottom-sheet-icon {
+      width: 40px;
+      height: 40px;
+      background: #f0f0f0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* ========== Context Menu ========== */
+    .context-menu-zone {
+      position: relative;
+      min-height: 180px;
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #888;
+      font-size: 0.95rem;
+      user-select: none;
+      background: #fafafa;
+      cursor: context-menu;
+    }
+
+    .context-menu {
+      display: none;
+      position: fixed;
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+      min-width: 180px;
+      z-index: 500;
+      padding: 4px 0;
+      animation: contextIn 0.12s ease;
+    }
+
+    @keyframes contextIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .context-menu.active {
+      display: block;
+    }
+
+    .context-menu-item {
+      padding: 10px 16px;
+      cursor: pointer;
+      color: #333;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .context-menu-item:hover {
+      background: #f0f0f0;
+    }
+
+    .context-menu-item.danger {
+      color: #db4437;
+    }
+
+    .context-menu-item.danger:hover {
+      background: #fff0f0;
+    }
+
+    .context-menu-divider {
+      height: 1px;
+      background: #eee;
+      margin: 4px 0;
+    }
+
+    .context-menu-shortcut {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: #aaa;
+    }
+
+    /* ========== Lightbox ========== */
+    .lightbox-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .lightbox-thumb {
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 4/3;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .lightbox-thumb:hover {
+      transform: scale(1.03);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+
+    .lightbox-thumb-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+      font-weight: bold;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .lightbox-overlay.active {
+      display: flex;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 32px;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+      opacity: 0.8;
+      z-index: 2001;
+    }
+
+    .lightbox-close:hover {
+      opacity: 1;
+    }
+
+    .lightbox-content {
+      max-width: 80vw;
+      max-height: 70vh;
+      border-radius: 12px;
+      overflow: hidden;
+      animation: lightboxIn 0.3s ease;
+    }
+
+    @keyframes lightboxIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .lightbox-image {
+      width: 100%;
+      min-width: 400px;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      color: white;
+    }
+
+    .lightbox-caption {
+      color: #ccc;
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.95rem;
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: white;
+      font-size: 28px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      margin: 0;
+      transition: background 0.2s;
+    }
+
+    .lightbox-nav:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .lightbox-prev {
+      left: 24px;
+    }
+
+    .lightbox-next {
+      right: 24px;
+    }
+
+    .lightbox-counter {
+      color: #888;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    /* ========== Tier Badge ========== */
+    .tier-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .tier-badge.t1 {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .tier-badge.t2 {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .tier-badge.t3 {
+      background: #fce4ec;
+      color: #c62828;
+    }
+
+    /* ========== Dark Mode Overrides for Component Styles ========== */
+    body.dark-mode .modal {
+      background: #1e2a3a;
+      color: #eee;
+    }
+
+    body.dark-mode .modal-header {
+      border-bottom-color: #333;
+    }
+
+    body.dark-mode .modal-header h3 {
+      color: #eee;
+    }
+
+    body.dark-mode .modal-close {
+      color: #aaa;
+    }
+
+    body.dark-mode .modal-footer {
+      border-top-color: #333;
+    }
+
+    body.dark-mode .drawer {
+      background: #1e2a3a;
+      color: #eee;
+    }
+
+    body.dark-mode .drawer h3 {
+      border-bottom-color: #333;
+    }
+
+    body.dark-mode .drawer li {
+      border-bottom-color: #2a3a4a;
+    }
+
+    body.dark-mode .drawer li:hover {
+      color: #64b5f6;
+    }
+
+    body.dark-mode .dropdown-menu {
+      background: #1e2a3a;
+      border-color: #333;
+    }
+
+    body.dark-mode .dropdown-item {
+      color: #eee;
+    }
+
+    body.dark-mode .dropdown-item:hover {
+      background: #2a3a4a;
+    }
+
+    body.dark-mode .popover {
+      background: #1e2a3a;
+      color: #eee;
+    }
+
+    body.dark-mode .popover::after {
+      border-top-color: #1e2a3a;
+    }
+
+    body.dark-mode .popover-header {
+      border-bottom-color: #333;
+      color: #eee;
+    }
+
+    body.dark-mode .popover-close {
+      color: #888;
+    }
+
+    body.dark-mode .popover-body {
+      color: #ccc;
+    }
+
+    body.dark-mode .bottom-sheet {
+      background: #1e2a3a;
+      color: #eee;
+    }
+
+    body.dark-mode .bottom-sheet-handle {
+      background: #555;
+    }
+
+    body.dark-mode .bottom-sheet-item {
+      border-bottom-color: #2a3a4a;
+    }
+
+    body.dark-mode .bottom-sheet-item:hover {
+      color: #64b5f6;
+    }
+
+    body.dark-mode .bottom-sheet-icon {
+      background: #2a3a4a;
+    }
+
+    body.dark-mode .context-menu-zone {
+      background: var(--bg-dark);
+      border-color: #444;
+      color: #888;
+    }
+
+    body.dark-mode .context-menu {
+      background: #1e2a3a;
+      border-color: #333;
+    }
+
+    body.dark-mode .context-menu-item {
+      color: #eee;
+    }
+
+    body.dark-mode .context-menu-item:hover {
+      background: #2a3a4a;
+    }
+
+    body.dark-mode .context-menu-item.danger {
+      color: #ef5350;
+    }
+
+    body.dark-mode .context-menu-item.danger:hover {
+      background: #3a2020;
+    }
+
+    body.dark-mode .context-menu-divider {
+      background: #333;
+    }
+
+    body.dark-mode .lightbox-thumb-inner {
+      color: white;
+    }
+
+    body.dark-mode .tier-badge.t1 {
+      background: #1b3a2f;
+      color: #81c784;
+    }
+
+    body.dark-mode .tier-badge.t2 {
+      background: #3a2a1a;
+      color: #ffb74d;
+    }
+
+    body.dark-mode .tier-badge.t3 {
+      background: #3a1a1a;
+      color: #ef9a9a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dark Mode Toggle -->
+  <button class="dark-mode-toggle" id="darkModeBtn" onclick="toggleDarkMode()">
+    <span id="darkModeIcon">🌙</span>
+    <span id="darkModeLabel">ダークモード</span>
+  </button>
+
+  <!-- Site Navigation -->
+  <nav class="site-nav">
+    <div class="site-nav-brand">
+      <a href="index.html">🏠 ホーム</a>
+      <span class="site-nav-title">/ オーバーレイ</span>
+    </div>
+    <div class="site-nav-links">
+      <a href="ui-anatomy-guide.html">🗺️ 構造</a>
+      <a href="ui-navigation.html">🧭 ナビ</a>
+      <a href="ui-overlays.html" class="active">📦 オーバーレイ</a>
+      <a href="ui-feedback.html">🔔 フィードバック</a>
+      <a href="ui-data-display.html">📊 データ</a>
+      <a href="ui-forms.html">📝 フォーム</a>
+    </div>
+  </nav>
+
+  <div class="main-layout">
+    <!-- Left Sidebar -->
+    <div class="legend-panel">
+      <h2>オーバーレイ一覧</h2>
+
+      <div class="legend-category">
+        <div class="legend-category-title">Tier 1 - 基本</div>
+
+        <a href="#modal" class="legend-item">
+          <div class="legend-color" style="background:#e91e63">📦</div>
+          <div class="legend-text">
+            <h3>Modal（モーダル）</h3>
+            <p>画面中央に表示される確認ダイアログ</p>
+          </div>
+        </a>
+
+        <a href="#drawer" class="legend-item">
+          <div class="legend-color" style="background:#9c27b0">📂</div>
+          <div class="legend-text">
+            <h3>Drawer（ドロワー）</h3>
+            <p>横からスライドするメニューパネル</p>
+          </div>
+        </a>
+
+        <a href="#dropdown" class="legend-item">
+          <div class="legend-color" style="background:#673ab7">📋</div>
+          <div class="legend-text">
+            <h3>Dropdown（ドロップダウン）</h3>
+            <p>クリックで表示されるメニューリスト</p>
+          </div>
+        </a>
+
+        <a href="#tooltip" class="legend-item">
+          <div class="legend-color" style="background:#3f51b5">💬</div>
+          <div class="legend-text">
+            <h3>Tooltip（ツールチップ）</h3>
+            <p>ホバー時に表示されるヒント</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="legend-category">
+        <div class="legend-category-title">Tier 2 - 応用</div>
+
+        <a href="#popover" class="legend-item">
+          <div class="legend-color" style="background:#ff5722">💡</div>
+          <div class="legend-text">
+            <h3>Popover（ポップオーバー）</h3>
+            <p>クリックで表示されるリッチなヒント</p>
+          </div>
+        </a>
+
+        <a href="#bottom-sheet" class="legend-item">
+          <div class="legend-color" style="background:#ff9800">📱</div>
+          <div class="legend-text">
+            <h3>Bottom Sheet（ボトムシート）</h3>
+            <p>画面下部からスライドするパネル</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="legend-category">
+        <div class="legend-category-title">Tier 3 - 発展</div>
+
+        <a href="#context-menu" class="legend-item">
+          <div class="legend-color" style="background:#607d8b">🖱️</div>
+          <div class="legend-text">
+            <h3>Context Menu（コンテキストメニュー）</h3>
+            <p>右クリックで表示されるメニュー</p>
+          </div>
+        </a>
+
+        <a href="#lightbox" class="legend-item">
+          <div class="legend-color" style="background:#795548">🖼️</div>
+          <div class="legend-text">
+            <h3>Lightbox（ライトボックス）</h3>
+            <p>画像を拡大表示するオーバーレイ</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Content Area -->
+    <div class="content-area">
+
+      <!-- ===== Modal ===== -->
+      <div class="demo-section" id="modal">
+        <h2>Modal（モーダル）<span class="tier-badge t1">T1</span></h2>
+        <div class="desc">
+          画面全体を覆う半透明の背景（オーバーレイ）の上に、中央にダイアログボックスを表示するUI。ユーザーに確認を求めたり、重要な情報を入力させたりする際に使用。モーダルが表示されている間、背景の操作はブロックされる。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 「本当に削除しますか？」の確認ダイアログ、ログインフォーム、画像の拡大表示、利用規約への同意
+        </div>
+        <div class="ai-prompt">「削除確認のモーダルを追加して。キャンセルと削除ボタンを付けて」</div>
+        <div class="demo-area">
+          <button onclick="openModal()">モーダルを開く</button>
+        </div>
+      </div>
+
+      <!-- ===== Drawer ===== -->
+      <div class="demo-section" id="drawer">
+        <h2>Drawer（ドロワー）<span class="tier-badge t1">T1</span></h2>
+        <div class="desc">
+          画面の端（左・右・下など）からスライドして出てくるパネル。モバイルのハンバーガーメニューや、フィルター設定、詳細情報の表示などに使用。モーダルと違い、画面の一部だけを覆う。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> スマホサイトの≡メニュー、ECサイトの絞り込みフィルター、Gmailの左サイドメニュー、LINEのトーク設定
+        </div>
+        <div class="ai-prompt">「ハンバーガーメニューを押したら左からドロワーメニューが出るようにして」</div>
+        <div class="demo-area">
+          <button onclick="openDrawer()">ドロワーを開く</button>
+        </div>
+      </div>
+
+      <!-- ===== Dropdown ===== -->
+      <div class="demo-section" id="dropdown">
+        <h2>Dropdown（ドロップダウン）<span class="tier-badge t1">T1</span></h2>
+        <div class="desc">
+          ボタンやテキストをクリックすると、その下に選択肢のリストが表示されるUI。ナビゲーションの子メニュー、アクション選択、ユーザーメニューなどに使用。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> ユーザーアイコン→「プロフィール/設定/ログアウト」、「その他」→追加オプション、言語選択
+        </div>
+        <div class="ai-prompt">「ユーザーアイコンをクリックしたらドロップダウンメニューを表示して」</div>
+        <div class="demo-area">
+          <div class="dropdown" id="dropdown1">
+            <button onclick="toggleDropdown('dropdown1')">メニュー ▼</button>
+            <div class="dropdown-menu">
+              <div class="dropdown-item">プロフィール</div>
+              <div class="dropdown-item">設定</div>
+              <div class="dropdown-item">ログアウト</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Tooltip ===== -->
+      <div class="demo-section" id="tooltip">
+        <h2>Tooltip（ツールチップ）<span class="tier-badge t1">T1</span></h2>
+        <div class="desc">
+          要素にマウスを乗せた（ホバーした）ときに表示される小さな説明テキスト。ボタンやアイコンの機能を補足説明するために使用。タップデバイスでは長押しで表示することも。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> アイコンボタンの説明、フォーム入力欄のヒント、略語の正式名称、ショートカットキーの表示
+        </div>
+        <div class="ai-prompt">「各アイコンにホバーしたら機能の説明をツールチップで表示して」</div>
+        <div class="demo-area">
+          <div class="tooltip-demo">
+            <button>ホバーしてね</button>
+            <span class="tooltip-text">これがツールチップです！</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Popover ===== -->
+      <div class="demo-section" id="popover">
+        <h2>Popover（ポップオーバー）<span class="tier-badge t2">T2</span></h2>
+        <div class="desc">
+          ツールチップの拡張版。クリックで表示され、タイトル・本文・ボタンなどリッチなコンテンツを含むことができる。ユーザーが明示的に閉じるまで表示され続ける。ツールチップとの違いは「ホバーではなくクリック」「複雑なコンテンツを含める」「閉じるボタンがある」こと。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 機能のオンボーディングガイド（「ここをクリックすると...」）、ユーザープロフィールのプレビュー、詳細フィルターの設定パネル、確認ポップアップ
+        </div>
+        <div class="ai-prompt">「ボタンをクリックしたらポップオーバーで詳細情報を表示して。タイトルと説明文、閉じるボタン付き」</div>
+        <div class="demo-area" style="padding-top: 180px;">
+          <div class="popover-wrapper" id="popover1">
+            <button onclick="togglePopoverDemo('popover1', event)">詳細を見る</button>
+            <div class="popover">
+              <div class="popover-header">
+                新機能のお知らせ
+                <button class="popover-close" onclick="closePopoverDemo('popover1')">&times;</button>
+              </div>
+              <div class="popover-body">
+                ダークモードが追加されました！画面左下のボタンから切り替えできます。目の疲れを軽減し、夜間の使用も快適に。
+              </div>
+              <div class="popover-footer">
+                <button onclick="closePopoverDemo('popover1')" style="font-size:12px;padding:6px 14px;">了解！</button>
+                <button class="secondary" onclick="closePopoverDemo('popover1')" style="font-size:12px;padding:6px 14px;">後で</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="popover-wrapper" id="popover2" style="margin-left: 16px;">
+            <button onclick="togglePopoverDemo('popover2', event)">ヘルプ</button>
+            <div class="popover">
+              <div class="popover-header">
+                使い方のヒント
+                <button class="popover-close" onclick="closePopoverDemo('popover2')">&times;</button>
+              </div>
+              <div class="popover-body">
+                各コンポーネントのデモエリアで実際に操作してみましょう。左サイドバーのリンクをクリックすると、該当セクションにジャンプします。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Bottom Sheet ===== -->
+      <div class="demo-section" id="bottom-sheet">
+        <h2>Bottom Sheet（ボトムシート）<span class="tier-badge t2">T2</span></h2>
+        <div class="desc">
+          画面下部からスライドして表示されるパネル。モバイルUIで特に多用され、共有メニュー、フィルター、アクション選択などに使われる。ドロワーとの違いは「下から出る」「モバイルに最適化」「部分的に画面を覆う」こと。Google Mapsの場所の詳細表示が代表例。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> iOS/Androidの共有メニュー、Google Mapsの場所詳細パネル、音楽アプリの再生キュー、ECアプリのサイズ選択
+        </div>
+        <div class="ai-prompt">「共有ボタンを押したら下からボトムシートで共有先一覧を表示して」</div>
+        <div class="demo-area">
+          <button onclick="openBottomSheet()">ボトムシートを開く</button>
+        </div>
+      </div>
+
+      <!-- ===== Context Menu ===== -->
+      <div class="demo-section" id="context-menu">
+        <h2>Context Menu（コンテキストメニュー）<span class="tier-badge t3">T3</span></h2>
+        <div class="desc">
+          要素を右クリック（モバイルでは長押し）すると表示されるメニュー。その場所や選択内容に応じた操作を提供する。ドロップダウンとの違いは「右クリックで呼び出す」「コンテキスト（文脈）に応じた内容」「ショートカットキーの表示が一般的」であること。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> ファイルを右クリック→「コピー/貼り付け/削除」、テキスト選択→「翻訳/検索/共有」、Figmaの要素→「グループ化/ロック/コピー」
+        </div>
+        <div class="ai-prompt">「カード要素を右クリックしたらコンテキストメニューを出して。編集・複製・削除の選択肢を付けて」</div>
+        <div class="demo-area">
+          <div class="context-menu-zone" id="contextMenuZone">
+            この領域を右クリックしてください
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Lightbox ===== -->
+      <div class="demo-section" id="lightbox">
+        <h2>Lightbox（ライトボックス）<span class="tier-badge t3">T3</span></h2>
+        <div class="desc">
+          画像をクリックすると、画面全体を暗くした上に拡大表示するオーバーレイ。前後の画像への移動（ナビゲーション）機能を備える。モーダルとの違いは「画像の閲覧に特化」「前後ナビゲーションがある」「背景が暗い」こと。ギャラリーやポートフォリオで多用される。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 商品画像の拡大表示、フォトギャラリー、ポートフォリオの作品一覧、旅行サイトの写真閲覧
+        </div>
+        <div class="ai-prompt">「画像一覧をクリックしたらライトボックスで拡大表示して。左右の矢印で画像を切り替えられるようにして」</div>
+        <div class="demo-area">
+          <div class="lightbox-grid">
+            <div class="lightbox-thumb" onclick="openLightbox(0)">
+              <div class="lightbox-thumb-inner" style="background: linear-gradient(135deg, #667eea, #764ba2);">🌄</div>
+            </div>
+            <div class="lightbox-thumb" onclick="openLightbox(1)">
+              <div class="lightbox-thumb-inner" style="background: linear-gradient(135deg, #f093fb, #f5576c);">🌸</div>
+            </div>
+            <div class="lightbox-thumb" onclick="openLightbox(2)">
+              <div class="lightbox-thumb-inner" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">🏖️</div>
+            </div>
+            <div class="lightbox-thumb" onclick="openLightbox(3)">
+              <div class="lightbox-thumb-inner" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">🌿</div>
+            </div>
+            <div class="lightbox-thumb" onclick="openLightbox(4)">
+              <div class="lightbox-thumb-inner" style="background: linear-gradient(135deg, #fa709a, #fee140);">🌅</div>
+            </div>
+            <div class="lightbox-thumb" onclick="openLightbox(5)">
+              <div class="lightbox-thumb-inner" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);">🦋</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== Modal Body ===== -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3>確認</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>この操作を実行してもよろしいですか？</p>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary" onclick="closeModal()">キャンセル</button>
+        <button onclick="closeModal()">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Drawer Body ===== -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <div class="drawer" id="drawerPanel">
+    <h3>メニュー</h3>
+    <ul>
+      <li onclick="closeDrawer()">ホーム</li>
+      <li onclick="closeDrawer()">プロフィール</li>
+      <li onclick="closeDrawer()">お気に入り</li>
+      <li onclick="closeDrawer()">設定</li>
+      <li onclick="closeDrawer()">ログアウト</li>
+    </ul>
+  </div>
+
+  <!-- ===== Bottom Sheet Body ===== -->
+  <div class="bottom-sheet-overlay" id="bottomSheetOverlay" onclick="closeBottomSheet()"></div>
+  <div class="bottom-sheet" id="bottomSheetPanel">
+    <div class="bottom-sheet-handle"></div>
+    <div class="bottom-sheet-header">共有先を選択</div>
+    <div class="bottom-sheet-body">
+      <div class="bottom-sheet-item" onclick="closeBottomSheet()">
+        <div class="bottom-sheet-icon">💬</div>
+        <span>メッセージで送信</span>
+      </div>
+      <div class="bottom-sheet-item" onclick="closeBottomSheet()">
+        <div class="bottom-sheet-icon">📧</div>
+        <span>メールで共有</span>
+      </div>
+      <div class="bottom-sheet-item" onclick="closeBottomSheet()">
+        <div class="bottom-sheet-icon">🔗</div>
+        <span>リンクをコピー</span>
+      </div>
+      <div class="bottom-sheet-item" onclick="closeBottomSheet()">
+        <div class="bottom-sheet-icon">🐦</div>
+        <span>Xでシェア</span>
+      </div>
+      <div class="bottom-sheet-item" onclick="closeBottomSheet()">
+        <div class="bottom-sheet-icon">📸</div>
+        <span>Instagramに投稿</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Context Menu Body ===== -->
+  <div class="context-menu" id="contextMenu">
+    <div class="context-menu-item" onclick="handleContextAction('cut')">
+      <span>✂️</span> カット
+      <span class="context-menu-shortcut">⌘X</span>
+    </div>
+    <div class="context-menu-item" onclick="handleContextAction('copy')">
+      <span>📋</span> コピー
+      <span class="context-menu-shortcut">⌘C</span>
+    </div>
+    <div class="context-menu-item" onclick="handleContextAction('paste')">
+      <span>📄</span> ペースト
+      <span class="context-menu-shortcut">⌘V</span>
+    </div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item" onclick="handleContextAction('edit')">
+      <span>✏️</span> 編集
+    </div>
+    <div class="context-menu-item" onclick="handleContextAction('duplicate')">
+      <span>📑</span> 複製
+      <span class="context-menu-shortcut">⌘D</span>
+    </div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item danger" onclick="handleContextAction('delete')">
+      <span>🗑️</span> 削除
+      <span class="context-menu-shortcut">⌫</span>
+    </div>
+  </div>
+
+  <!-- ===== Lightbox Body ===== -->
+  <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <button class="lightbox-nav lightbox-prev" onclick="event.stopPropagation(); navigateLightbox(-1)">&#8249;</button>
+    <button class="lightbox-nav lightbox-next" onclick="event.stopPropagation(); navigateLightbox(1)">&#8250;</button>
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <div class="lightbox-image" id="lightboxImage"></div>
+    </div>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // Modal
+    // ==========================================
+    function openModal() {
+      document.getElementById('modalOverlay').classList.add('active');
+    }
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    // ==========================================
+    // Drawer
+    // ==========================================
+    function openDrawer() {
+      var overlay = document.getElementById('drawerOverlay');
+      var drawer = document.getElementById('drawerPanel');
+      if (overlay && drawer) {
+        overlay.classList.add('active');
+        drawer.classList.add('active');
+      }
+    }
+    function closeDrawer() {
+      var overlay = document.getElementById('drawerOverlay');
+      var drawer = document.getElementById('drawerPanel');
+      if (overlay && drawer) {
+        overlay.classList.remove('active');
+        drawer.classList.remove('active');
+      }
+    }
+
+    // ==========================================
+    // Dropdown
+    // ==========================================
+    function toggleDropdown(id) {
+      var dropdown = document.getElementById(id);
+      dropdown.classList.toggle('active');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.dropdown')) {
+        document.querySelectorAll('.dropdown').forEach(function(d) {
+          d.classList.remove('active');
+        });
+      }
+    });
+
+    // ==========================================
+    // Popover
+    // ==========================================
+    function togglePopoverDemo(id, e) {
+      if (e) e.stopPropagation();
+      var wrapper = document.getElementById(id);
+      var popover = wrapper.querySelector('.popover');
+
+      // Close other popovers
+      document.querySelectorAll('.popover.active').forEach(function(p) {
+        if (p !== popover) {
+          p.classList.remove('active');
+        }
+      });
+
+      popover.classList.toggle('active');
+    }
+
+    function closePopoverDemo(id) {
+      var wrapper = document.getElementById(id);
+      var popover = wrapper.querySelector('.popover');
+      popover.classList.remove('active');
+    }
+
+    // Close popovers when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.popover-wrapper')) {
+        document.querySelectorAll('.popover.active').forEach(function(p) {
+          p.classList.remove('active');
+        });
+      }
+    });
+
+    // ==========================================
+    // Bottom Sheet
+    // ==========================================
+    function openBottomSheet() {
+      document.getElementById('bottomSheetOverlay').classList.add('active');
+      document.getElementById('bottomSheetPanel').classList.add('active');
+    }
+    function closeBottomSheet() {
+      document.getElementById('bottomSheetOverlay').classList.remove('active');
+      document.getElementById('bottomSheetPanel').classList.remove('active');
+    }
+
+    // ==========================================
+    // Context Menu
+    // ==========================================
+    var contextMenuZone = document.getElementById('contextMenuZone');
+    var contextMenu = document.getElementById('contextMenu');
+
+    contextMenuZone.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      contextMenu.style.left = e.clientX + 'px';
+      contextMenu.style.top = e.clientY + 'px';
+      contextMenu.classList.add('active');
+    });
+
+    // Close context menu on click anywhere
+    document.addEventListener('click', function() {
+      contextMenu.classList.remove('active');
+    });
+
+    // Close context menu on right-click outside zone
+    document.addEventListener('contextmenu', function(e) {
+      if (!contextMenuZone.contains(e.target)) {
+        contextMenu.classList.remove('active');
+      }
+    });
+
+    function handleContextAction(action) {
+      contextMenu.classList.remove('active');
+      var zone = document.getElementById('contextMenuZone');
+      var messages = {
+        cut: '「カット」を実行しました',
+        copy: '「コピー」を実行しました',
+        paste: '「ペースト」を実行しました',
+        edit: '「編集」を実行しました',
+        duplicate: '「複製」を実行しました',
+        delete: '「削除」を実行しました'
+      };
+      zone.textContent = messages[action] || '操作を実行しました';
+      setTimeout(function() {
+        zone.textContent = 'この領域を右クリックしてください';
+      }, 2000);
+    }
+
+    // ==========================================
+    // Lightbox
+    // ==========================================
+    var lightboxItems = [
+      { gradient: 'linear-gradient(135deg, #667eea, #764ba2)', emoji: '🌄', caption: '山の夕暮れ' },
+      { gradient: 'linear-gradient(135deg, #f093fb, #f5576c)', emoji: '🌸', caption: '春の桜並木' },
+      { gradient: 'linear-gradient(135deg, #4facfe, #00f2fe)', emoji: '🏖️', caption: '南国のビーチ' },
+      { gradient: 'linear-gradient(135deg, #43e97b, #38f9d7)', emoji: '🌿', caption: '森林浴の小道' },
+      { gradient: 'linear-gradient(135deg, #fa709a, #fee140)', emoji: '🌅', caption: '海岸の日の出' },
+      { gradient: 'linear-gradient(135deg, #a18cd1, #fbc2eb)', emoji: '🦋', caption: '花園の蝶' }
+    ];
+
+    var currentLightboxIndex = 0;
+
+    function openLightbox(index) {
+      currentLightboxIndex = index;
+      updateLightbox();
+      document.getElementById('lightboxOverlay').classList.add('active');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxOverlay').classList.remove('active');
+    }
+
+    function navigateLightbox(direction) {
+      currentLightboxIndex += direction;
+      if (currentLightboxIndex < 0) currentLightboxIndex = lightboxItems.length - 1;
+      if (currentLightboxIndex >= lightboxItems.length) currentLightboxIndex = 0;
+      updateLightbox();
+    }
+
+    function updateLightbox() {
+      var item = lightboxItems[currentLightboxIndex];
+      var imageEl = document.getElementById('lightboxImage');
+      imageEl.style.background = item.gradient;
+      imageEl.textContent = item.emoji;
+      document.getElementById('lightboxCaption').textContent = item.caption;
+      document.getElementById('lightboxCounter').textContent = (currentLightboxIndex + 1) + ' / ' + lightboxItems.length;
+    }
+
+    // ==========================================
+    // Sidebar active state tracking
+    // ==========================================
+    function updateActiveLink() {
+      var sections = document.querySelectorAll('.demo-section');
+      var links = document.querySelectorAll('.legend-item');
+
+      var current = '';
+      sections.forEach(function(section) {
+        var rect = section.getBoundingClientRect();
+        if (rect.top <= 150) {
+          current = section.id;
+        }
+      });
+
+      links.forEach(function(link) {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    var contentArea = document.querySelector('.content-area');
+    if (contentArea) {
+      contentArea.addEventListener('scroll', updateActiveLink);
+    }
+    window.addEventListener('scroll', updateActiveLink);
+
+    // ==========================================
+    // ESC key to close overlays
+    // ==========================================
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeDrawer();
+        closeBottomSheet();
+        closeLightbox();
+        contextMenu.classList.remove('active');
+        document.querySelectorAll('.popover.active').forEach(function(p) {
+          p.classList.remove('active');
+        });
+      }
+
+      // Lightbox arrow key navigation
+      if (document.getElementById('lightboxOverlay').classList.contains('active')) {
+        if (e.key === 'ArrowLeft') navigateLightbox(-1);
+        if (e.key === 'ArrowRight') navigateLightbox(1);
+      }
+    });
+
+    // ==========================================
+    // Dark Mode
+    // ==========================================
+    function toggleDarkMode() {
+      var isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('darkMode', isDark ? 'on' : 'off');
+      updateDarkModeButton(isDark);
+    }
+
+    function updateDarkModeButton(isDark) {
+      document.getElementById('darkModeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('darkModeLabel').textContent = isDark ? 'ライトモード' : 'ダークモード';
+    }
+
+    // Restore dark mode on load
+    if (localStorage.getItem('darkMode') === 'on') {
+      document.body.classList.add('dark-mode');
+      updateDarkModeButton(true);
+    }
+
+    // ==========================================
+    // Init: ensure overlays are closed on load
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('drawerPanel').classList.remove('active');
+      document.getElementById('drawerOverlay').classList.remove('active');
+      document.getElementById('modalOverlay').classList.remove('active');
+      document.getElementById('bottomSheetOverlay').classList.remove('active');
+      document.getElementById('bottomSheetPanel').classList.remove('active');
+      document.getElementById('lightboxOverlay').classList.remove('active');
+    });
+  </script>
+
+</body>
+</html>

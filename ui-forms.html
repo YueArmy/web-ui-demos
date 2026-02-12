@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>フォーム入力 - UI百科事典</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <style>
+    :root {
+      --accent-start: #ff9800;
+      --accent-end: #f44336;
+    }
+
+    /* ========== Sidebar accent overrides ========== */
+    .legend-panel h2 { color: #ff9800; }
+    .legend-item:hover { background: rgba(255, 152, 0, 0.1); }
+    .legend-item.active {
+      background: rgba(255, 152, 0, 0.2);
+      border: 1px solid #ff9800;
+    }
+
+    /* ========== Toggle Switch ========== */
+    .toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 26px;
+      display: inline-block;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #ccc;
+      border-radius: 26px;
+      transition: 0.3s;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: #1a73e8; }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(24px); }
+
+    /* ========== Checkbox ========== */
+    .custom-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #333;
+    }
+    .custom-checkbox input[type="checkbox"] {
+      display: none;
+    }
+    .checkbox-mark {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #999;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      background: white;
+    }
+    .checkbox-mark svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: white;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .custom-checkbox input:checked + .checkbox-mark {
+      background: #1a73e8;
+      border-color: #1a73e8;
+    }
+    .custom-checkbox input:checked + .checkbox-mark svg {
+      opacity: 1;
+    }
+    .custom-checkbox input:indeterminate + .checkbox-mark {
+      background: #1a73e8;
+      border-color: #1a73e8;
+    }
+    .custom-checkbox input:indeterminate + .checkbox-mark svg {
+      opacity: 0;
+    }
+    .custom-checkbox input:indeterminate + .checkbox-mark::after {
+      content: "";
+      width: 12px;
+      height: 2px;
+      background: white;
+      border-radius: 1px;
+    }
+    .custom-checkbox.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ========== Radio Button ========== */
+    .custom-radio {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #333;
+    }
+    .custom-radio input[type="radio"] {
+      display: none;
+    }
+    .radio-mark {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #999;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      background: white;
+    }
+    .radio-mark::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1a73e8;
+      transform: scale(0);
+      transition: transform 0.2s;
+    }
+    .custom-radio input:checked + .radio-mark {
+      border-color: #1a73e8;
+    }
+    .custom-radio input:checked + .radio-mark::after {
+      transform: scale(1);
+    }
+    .radio-desc {
+      font-size: 12px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    /* ========== Custom Select / Combobox ========== */
+    .custom-select-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+    }
+    .custom-select-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      font-size: 14px;
+      color: #333;
+      transition: border-color 0.2s;
+    }
+    .custom-select-trigger:hover {
+      border-color: #999;
+    }
+    .custom-select-trigger.open {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+    }
+    .custom-select-trigger .arrow {
+      transition: transform 0.2s;
+      font-size: 12px;
+      color: #888;
+    }
+    .custom-select-trigger.open .arrow {
+      transform: rotate(180deg);
+    }
+    .custom-select-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      z-index: 100;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .custom-select-dropdown.open {
+      display: block;
+    }
+    .custom-select-search {
+      padding: 10px 14px;
+      border-bottom: 1px solid #eee;
+    }
+    .custom-select-search input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 13px;
+      outline: none;
+    }
+    .custom-select-search input:focus {
+      border-color: #1a73e8;
+    }
+    .custom-select-option {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s;
+    }
+    .custom-select-option:hover {
+      background: #f0f4ff;
+    }
+    .custom-select-option.selected {
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-weight: 500;
+    }
+    .custom-select-option.selected::after {
+      content: "\2713";
+      color: #1a73e8;
+    }
+    .custom-select-option.hidden {
+      display: none;
+    }
+
+    /* ========== File Upload ========== */
+    .file-upload-area {
+      border: 2px dashed #ccc;
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #fafafa;
+    }
+    .file-upload-area:hover,
+    .file-upload-area.dragover {
+      border-color: #1a73e8;
+      background: #f0f4ff;
+    }
+    .file-upload-area .upload-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .file-upload-area .upload-text {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .file-upload-area .upload-hint {
+      color: #999;
+      font-size: 12px;
+    }
+    .file-upload-area input[type="file"] {
+      display: none;
+    }
+    .file-list {
+      margin-top: 16px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #333;
+    }
+    .file-item .file-icon { font-size: 18px; }
+    .file-item .file-name { flex: 1; }
+    .file-item .file-size { color: #888; font-size: 12px; }
+    .file-item .file-remove {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 0;
+      margin: 0;
+      line-height: 1;
+    }
+    .file-item .file-remove:hover { color: #db4437; }
+
+    /* ========== Search Autocomplete ========== */
+    .autocomplete-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+    }
+    .autocomplete-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .autocomplete-input:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+    }
+    .autocomplete-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .autocomplete-list {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      z-index: 100;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .autocomplete-list.open { display: block; }
+    .autocomplete-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+    .autocomplete-item:hover,
+    .autocomplete-item.highlighted {
+      background: #f0f4ff;
+    }
+    .autocomplete-item .match {
+      font-weight: 600;
+      color: #1a73e8;
+    }
+
+    /* ========== Date Picker ========== */
+    .datepicker-wrapper {
+      max-width: 320px;
+    }
+    .datepicker-input-wrapper {
+      position: relative;
+    }
+    .datepicker-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      outline: none;
+      background: white;
+      color: #333;
+    }
+    .datepicker-input:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+    }
+    .datepicker-cal-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 16px;
+    }
+    .datepicker-calendar {
+      display: none;
+      margin-top: 8px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      padding: 16px;
+      user-select: none;
+    }
+    .datepicker-calendar.open { display: block; }
+    .datepicker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .datepicker-header button {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #333;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin: 0;
+    }
+    .datepicker-header button:hover { background: #f0f0f0; }
+    .datepicker-month-year {
+      font-weight: 600;
+      font-size: 15px;
+      color: #333;
+    }
+    .datepicker-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .datepicker-weekdays span {
+      font-size: 12px;
+      color: #888;
+      padding: 4px 0;
+      font-weight: 500;
+    }
+    .datepicker-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .datepicker-day {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+      color: #333;
+      transition: all 0.15s;
+      margin: 0 auto;
+    }
+    .datepicker-day:hover { background: #f0f4ff; }
+    .datepicker-day.today {
+      border: 2px solid #1a73e8;
+      font-weight: 600;
+    }
+    .datepicker-day.selected {
+      background: #1a73e8;
+      color: white;
+    }
+    .datepicker-day.other-month {
+      color: #ccc;
+    }
+    .datepicker-day.empty {
+      cursor: default;
+    }
+
+    /* ========== Range Slider ========== */
+    .range-slider-container {
+      max-width: 400px;
+    }
+    .range-slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #333;
+    }
+    .range-slider-value {
+      font-weight: 600;
+      color: #1a73e8;
+      font-size: 18px;
+    }
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      outline: none;
+      transition: background 0.2s;
+    }
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1a73e8;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(26,115,232,0.4);
+      transition: transform 0.15s;
+    }
+    .range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+    .range-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1a73e8;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 6px rgba(26,115,232,0.4);
+    }
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #888;
+    }
+
+    /* ========== Rating ========== */
+    .rating-container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .rating-stars {
+      display: flex;
+      gap: 4px;
+    }
+    .rating-star {
+      font-size: 32px;
+      cursor: pointer;
+      transition: transform 0.15s, color 0.15s;
+      color: #ddd;
+      user-select: none;
+    }
+    .rating-star:hover {
+      transform: scale(1.2);
+    }
+    .rating-star.active {
+      color: #ffc107;
+    }
+    .rating-star.hover-active {
+      color: #ffd54f;
+    }
+    .rating-text {
+      font-size: 14px;
+      color: #666;
+    }
+    .rating-text strong {
+      color: #333;
+      font-size: 18px;
+    }
+
+    /* ========== Color Picker ========== */
+    .color-picker-container {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .color-swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .color-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .color-swatch:hover {
+      transform: scale(1.15);
+    }
+    .color-swatch.selected {
+      border-color: #333;
+      box-shadow: 0 0 0 2px white, 0 0 0 4px #333;
+    }
+    .color-preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .color-preview-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid #ddd;
+      transition: background-color 0.2s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .color-hex-input {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .color-hex-input span {
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+    .color-hex-input input {
+      width: 80px;
+      padding: 6px 10px;
+      border: 1px solid #d0d0d0;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: monospace;
+      outline: none;
+      text-transform: uppercase;
+    }
+    .color-hex-input input:focus {
+      border-color: #1a73e8;
+    }
+    .color-name {
+      font-size: 13px;
+      color: #888;
+    }
+
+    /* ========== Dark Mode Overrides ========== */
+    body.dark-mode .custom-checkbox { color: #eee; }
+    body.dark-mode .checkbox-mark {
+      background: var(--bg-darker);
+      border-color: #555;
+    }
+    body.dark-mode .custom-checkbox input:checked + .checkbox-mark {
+      background: #1a73e8;
+      border-color: #1a73e8;
+    }
+    body.dark-mode .custom-radio { color: #eee; }
+    body.dark-mode .radio-mark {
+      background: var(--bg-darker);
+      border-color: #555;
+    }
+    body.dark-mode .radio-desc { color: #888; }
+    body.dark-mode .custom-select-trigger {
+      background: var(--bg-darker);
+      border-color: #444;
+      color: #eee;
+    }
+    body.dark-mode .custom-select-dropdown {
+      background: var(--bg-darker);
+      border-color: #444;
+    }
+    body.dark-mode .custom-select-search input {
+      background: var(--bg-dark);
+      border-color: #444;
+      color: #eee;
+    }
+    body.dark-mode .custom-select-option {
+      color: #eee;
+    }
+    body.dark-mode .custom-select-option:hover {
+      background: rgba(26,115,232,0.15);
+    }
+    body.dark-mode .custom-select-option.selected {
+      background: rgba(26,115,232,0.2);
+    }
+    body.dark-mode .custom-select-search {
+      border-bottom-color: #444;
+    }
+    body.dark-mode .file-upload-area {
+      background: var(--bg-dark);
+      border-color: #444;
+    }
+    body.dark-mode .file-upload-area:hover,
+    body.dark-mode .file-upload-area.dragover {
+      border-color: #1a73e8;
+      background: rgba(26,115,232,0.08);
+    }
+    body.dark-mode .file-upload-area .upload-text { color: #ccc; }
+    body.dark-mode .file-upload-area .upload-hint { color: #888; }
+    body.dark-mode .file-item {
+      background: var(--bg-dark);
+      color: #eee;
+    }
+    body.dark-mode .file-item .file-size { color: #888; }
+    body.dark-mode .autocomplete-input {
+      background: var(--bg-darker);
+      border-color: #444;
+      color: #eee;
+    }
+    body.dark-mode .autocomplete-list {
+      background: var(--bg-darker);
+      border-color: #444;
+    }
+    body.dark-mode .autocomplete-item {
+      color: #eee;
+    }
+    body.dark-mode .autocomplete-item:hover,
+    body.dark-mode .autocomplete-item.highlighted {
+      background: rgba(26,115,232,0.15);
+    }
+    body.dark-mode .datepicker-input {
+      background: var(--bg-darker);
+      border-color: #444;
+      color: #eee;
+    }
+    body.dark-mode .datepicker-calendar {
+      background: var(--bg-darker);
+      border-color: #444;
+    }
+    body.dark-mode .datepicker-header button {
+      color: #eee;
+    }
+    body.dark-mode .datepicker-header button:hover {
+      background: rgba(255,255,255,0.1);
+    }
+    body.dark-mode .datepicker-month-year { color: #eee; }
+    body.dark-mode .datepicker-weekdays span { color: #888; }
+    body.dark-mode .datepicker-day { color: #eee; }
+    body.dark-mode .datepicker-day:hover { background: rgba(26,115,232,0.15); }
+    body.dark-mode .datepicker-day.other-month { color: #555; }
+    body.dark-mode .range-slider-label { color: #eee; }
+    body.dark-mode .range-slider {
+      background: #444;
+    }
+    body.dark-mode .range-ticks { color: #888; }
+    body.dark-mode .rating-star { color: #555; }
+    body.dark-mode .rating-text { color: #aaa; }
+    body.dark-mode .rating-text strong { color: #eee; }
+    body.dark-mode .color-swatch.selected {
+      border-color: #eee;
+      box-shadow: 0 0 0 2px var(--bg-darker), 0 0 0 4px #eee;
+    }
+    body.dark-mode .color-preview-circle {
+      border-color: #444;
+    }
+    body.dark-mode .color-hex-input span { color: #eee; }
+    body.dark-mode .color-hex-input input {
+      background: var(--bg-dark);
+      border-color: #444;
+      color: #eee;
+    }
+    body.dark-mode .color-name { color: #888; }
+  </style>
+</head>
+<body>
+
+  <!-- Site Navigation -->
+  <nav class="site-nav">
+    <div class="site-nav-brand">
+      <a href="index.html">&#127968; ホーム</a>
+      <span class="site-nav-title">/ フォーム入力</span>
+    </div>
+    <div class="site-nav-links">
+      <a href="ui-anatomy-guide.html">&#128506;&#65039; 構造</a>
+      <a href="ui-navigation.html">&#129517; ナビ</a>
+      <a href="ui-overlays.html">&#128230; オーバーレイ</a>
+      <a href="ui-feedback.html">&#128276; フィードバック</a>
+      <a href="ui-data-display.html">&#128202; データ</a>
+      <a href="ui-forms.html" class="active">&#128221; フォーム</a>
+    </div>
+  </nav>
+
+  <div class="main-layout">
+    <!-- Left Sidebar -->
+    <div class="legend-panel">
+      <h2>フォーム入力（11）</h2>
+
+      <div class="legend-category">
+        <div class="legend-category-title">基本入力</div>
+
+        <a href="#form" class="legend-item">
+          <div class="legend-color" style="background:#795548">&#128221;</div>
+          <div class="legend-text">
+            <h3>Form（フォーム）</h3>
+            <p>テキスト・メール・テキストエリア入力</p>
+          </div>
+        </a>
+
+        <a href="#toggle" class="legend-item">
+          <div class="legend-color" style="background:#607d8b">&#128280;</div>
+          <div class="legend-text">
+            <h3>Toggle Switch</h3>
+            <p>ON/OFF切替スイッチ</p>
+          </div>
+        </a>
+
+        <a href="#checkbox" class="legend-item">
+          <div class="legend-color" style="background:#4caf50">&#9745;&#65039;</div>
+          <div class="legend-text">
+            <h3>Checkbox</h3>
+            <p>単体・グループのチェックボックス</p>
+          </div>
+        </a>
+
+        <a href="#radio" class="legend-item">
+          <div class="legend-color" style="background:#2196f3">&#128280;</div>
+          <div class="legend-text">
+            <h3>Radio Button</h3>
+            <p>ラジオグループ（単一選択）</p>
+          </div>
+        </a>
+
+        <a href="#select" class="legend-item">
+          <div class="legend-color" style="background:#9c27b0">&#128203;</div>
+          <div class="legend-text">
+            <h3>Select / Combobox</h3>
+            <p>カスタムドロップダウン選択</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="legend-category">
+        <div class="legend-category-title">高度な入力</div>
+
+        <a href="#file-upload" class="legend-item">
+          <div class="legend-color" style="background:#ff5722">&#128193;</div>
+          <div class="legend-text">
+            <h3>File Upload</h3>
+            <p>ドラッグ&ドロップファイルアップロード</p>
+          </div>
+        </a>
+
+        <a href="#autocomplete" class="legend-item">
+          <div class="legend-color" style="background:#00bcd4">&#128269;</div>
+          <div class="legend-text">
+            <h3>Search Autocomplete</h3>
+            <p>入力候補付き検索</p>
+          </div>
+        </a>
+
+        <a href="#datepicker" class="legend-item">
+          <div class="legend-color" style="background:#e91e63">&#128197;</div>
+          <div class="legend-text">
+            <h3>Date Picker</h3>
+            <p>カレンダー日付選択</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="legend-category">
+        <div class="legend-category-title">ビジュアル入力</div>
+
+        <a href="#range-slider" class="legend-item">
+          <div class="legend-color" style="background:#ff9800">&#127902;</div>
+          <div class="legend-text">
+            <h3>Range Slider</h3>
+            <p>値を範囲で選択するスライダー</p>
+          </div>
+        </a>
+
+        <a href="#rating" class="legend-item">
+          <div class="legend-color" style="background:#ffc107">&#11088;</div>
+          <div class="legend-text">
+            <h3>Rating</h3>
+            <p>星をクリックして評価</p>
+          </div>
+        </a>
+
+        <a href="#color-picker" class="legend-item">
+          <div class="legend-color" style="background:linear-gradient(135deg,#e91e63,#2196f3)">&#127912;</div>
+          <div class="legend-text">
+            <h3>Color Picker</h3>
+            <p>色の選択とプレビュー</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Content Area -->
+    <div class="content-area">
+
+      <!-- 1. Form -->
+      <div class="demo-section" id="form">
+        <h2>Form（フォーム）</h2>
+        <div class="desc">
+          ユーザーからデータを入力してもらうためのUI群。テキスト入力、メール、パスワード、テキストエリアなど。バリデーション（入力チェック）とエラーメッセージ表示がセット。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> ログイン/登録フォーム、お問い合わせフォーム、プロフィール編集、検索フォーム
+        </div>
+        <div class="ai-prompt">「名前・メール・メッセージの入力フォームを作って。バリデーションとエラー表示も付けて」</div>
+        <div class="demo-area">
+          <form style="max-width:400px" onsubmit="return false">
+            <div class="form-group">
+              <label>名前</label>
+              <input type="text" class="form-control" placeholder="山田太郎">
+            </div>
+            <div class="form-group">
+              <label>メールアドレス</label>
+              <input type="email" class="form-control error" placeholder="example@email.com">
+              <div class="error-message">有効なメールアドレスを入力してください</div>
+            </div>
+            <div class="form-group">
+              <label>メッセージ</label>
+              <textarea class="form-control" rows="3" placeholder="お問い合わせ内容"></textarea>
+            </div>
+            <button type="submit">送信</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 2. Toggle Switch -->
+      <div class="demo-section" id="toggle">
+        <h2>Toggle Switch（トグルスイッチ）</h2>
+        <div class="desc">
+          ON/OFFを切り替えるスイッチ型のUI。チェックボックスの代わりに使われることが多い。設定画面での機能有効/無効化によく使用。即座に反映される設定に向いている。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> ダークモード切替、通知ON/OFF、プライバシー設定、自動保存の有効化
+        </div>
+        <div class="ai-prompt">「ダークモードのON/OFFをトグルスイッチで切り替えられるようにして」</div>
+        <div class="demo-area" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:10px;color:#333">
+            <label class="toggle-switch">
+              <input type="checkbox">
+              <span class="toggle-slider"></span>
+            </label>
+            通知を受け取る
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;color:#333">
+            <label class="toggle-switch">
+              <input type="checkbox" id="darkModeToggle">
+              <span class="toggle-slider"></span>
+            </label>
+            ダークモード
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. Checkbox -->
+      <div class="demo-section" id="checkbox">
+        <h2>Checkbox（チェックボックス）</h2>
+        <div class="desc">
+          複数選択を可能にする入力UI。単体で使う場合は同意確認（「利用規約に同意する」）、グループで使う場合は複数項目の選択（興味のあるジャンル等）に使用。ネイティブの見た目をCSSでカスタマイズするのが一般的。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 利用規約への同意、メールマガジン購読、フィルタ条件の複数選択、ToDoリストのチェック
+        </div>
+        <div class="ai-prompt">「カスタムスタイルのチェックボックスを作って。全選択・個別選択ができるように」</div>
+        <div class="demo-area">
+          <div style="max-width: 360px">
+            <p style="color:#333;font-weight:600;margin-bottom:12px">興味のあるジャンルを選択：</p>
+
+            <label class="custom-checkbox" id="selectAllLabel">
+              <input type="checkbox" id="selectAll" onchange="handleSelectAll(this)">
+              <span class="checkbox-mark"><svg viewBox="0 0 16 16"><polyline points="3 8 7 12 13 4"></polyline></svg></span>
+              すべて選択
+            </label>
+            <hr style="margin:8px 0 12px;border:none;border-top:1px solid #eee">
+
+            <label class="custom-checkbox">
+              <input type="checkbox" class="genre-checkbox" onchange="updateSelectAll()">
+              <span class="checkbox-mark"><svg viewBox="0 0 16 16"><polyline points="3 8 7 12 13 4"></polyline></svg></span>
+              テクノロジー
+            </label>
+            <label class="custom-checkbox">
+              <input type="checkbox" class="genre-checkbox" onchange="updateSelectAll()" checked>
+              <span class="checkbox-mark"><svg viewBox="0 0 16 16"><polyline points="3 8 7 12 13 4"></polyline></svg></span>
+              デザイン
+            </label>
+            <label class="custom-checkbox">
+              <input type="checkbox" class="genre-checkbox" onchange="updateSelectAll()">
+              <span class="checkbox-mark"><svg viewBox="0 0 16 16"><polyline points="3 8 7 12 13 4"></polyline></svg></span>
+              ビジネス
+            </label>
+            <label class="custom-checkbox">
+              <input type="checkbox" class="genre-checkbox" onchange="updateSelectAll()">
+              <span class="checkbox-mark"><svg viewBox="0 0 16 16"><polyline points="3 8 7 12 13 4"></polyline></svg></span>
+              サイエンス
+            </label>
+            <label class="custom-checkbox disabled">
+              <input type="checkbox" disabled>
+              <span class="checkbox-mark"><svg viewBox="0 0 16 16"><polyline points="3 8 7 12 13 4"></polyline></svg></span>
+              アーカイブ（無効）
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Radio Button -->
+      <div class="demo-section" id="radio">
+        <h2>Radio Button（ラジオボタン）</h2>
+        <div class="desc">
+          複数の選択肢から1つだけを選ばせるUI。同じname属性を持つラジオボタンのグループ内で排他的に選択される。Selectと異なり、全選択肢が一覧で見えるのが特徴。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 配送方法の選択、支払い方法、アンケートの単一回答、プランの選択
+        </div>
+        <div class="ai-prompt">「配送方法を3択のラジオボタンで選べるようにして。各選択肢に説明も付けて」</div>
+        <div class="demo-area">
+          <div style="max-width: 360px">
+            <p style="color:#333;font-weight:600;margin-bottom:12px">配送方法を選択：</p>
+
+            <label class="custom-radio">
+              <input type="radio" name="shipping" value="normal" checked>
+              <span class="radio-mark"></span>
+              <div>
+                通常配送（無料）
+                <div class="radio-desc">5〜7営業日でお届け</div>
+              </div>
+            </label>
+            <label class="custom-radio">
+              <input type="radio" name="shipping" value="express">
+              <span class="radio-mark"></span>
+              <div>
+                速達（+500円）
+                <div class="radio-desc">2〜3営業日でお届け</div>
+              </div>
+            </label>
+            <label class="custom-radio">
+              <input type="radio" name="shipping" value="sameday">
+              <span class="radio-mark"></span>
+              <div>
+                当日配送（+1,200円）
+                <div class="radio-desc">本日中にお届け（一部地域のみ）</div>
+              </div>
+            </label>
+
+            <div style="margin-top:16px;padding:12px;background:#f0f4ff;border-radius:8px;font-size:13px;color:#333" id="shippingResult">
+              選択中: <strong>通常配送（無料）</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Select / Combobox -->
+      <div class="demo-section" id="select">
+        <h2>Select / Combobox（セレクト）</h2>
+        <div class="desc">
+          ドロップダウンリストから1つの項目を選択するUI。ネイティブの&lt;select&gt;はスタイルカスタマイズが難しいため、カスタム実装が一般的。検索機能を付けてCombobox化することも多い。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 都道府県選択、言語切り替え、ソート順変更、カテゴリ選択
+        </div>
+        <div class="ai-prompt">「カスタムセレクトを作って。検索フィルタ付きで、選択済みの項目にチェックマークを表示して」</div>
+        <div class="demo-area">
+          <div style="max-width: 360px">
+            <div class="form-group">
+              <label>都道府県</label>
+              <div class="custom-select-wrapper" id="prefectureSelect">
+                <div class="custom-select-trigger" onclick="toggleSelect('prefectureSelect')">
+                  <span class="select-value">選択してください</span>
+                  <span class="arrow">&#9660;</span>
+                </div>
+                <div class="custom-select-dropdown">
+                  <div class="custom-select-search">
+                    <input type="text" placeholder="検索..." oninput="filterSelectOptions('prefectureSelect', this.value)">
+                  </div>
+                  <div class="custom-select-option" onclick="selectOption('prefectureSelect', '北海道')">北海道</div>
+                  <div class="custom-select-option" onclick="selectOption('prefectureSelect', '東京都')">東京都</div>
+                  <div class="custom-select-option" onclick="selectOption('prefectureSelect', '神奈川県')">神奈川県</div>
+                  <div class="custom-select-option" onclick="selectOption('prefectureSelect', '大阪府')">大阪府</div>
+                  <div class="custom-select-option" onclick="selectOption('prefectureSelect', '愛知県')">愛知県</div>
+                  <div class="custom-select-option" onclick="selectOption('prefectureSelect', '福岡県')">福岡県</div>
+                  <div class="custom-select-option" onclick="selectOption('prefectureSelect', '京都府')">京都府</div>
+                  <div class="custom-select-option" onclick="selectOption('prefectureSelect', '兵庫県')">兵庫県</div>
+                  <div class="custom-select-option" onclick="selectOption('prefectureSelect', '沖縄県')">沖縄県</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. File Upload -->
+      <div class="demo-section" id="file-upload">
+        <h2>File Upload / Drag & Drop（ファイルアップロード）</h2>
+        <div class="desc">
+          ファイルをドラッグ&ドロップまたはクリックでアップロードするUI。ドロップゾーンにはダッシュ罫線を使い、視覚的に「ここにファイルを置ける」と伝える。アップロード後はファイル一覧を表示する。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> プロフィール画像のアップロード、添付ファイル追加、CSVインポート、書類提出フォーム
+        </div>
+        <div class="ai-prompt">「ドラッグ&ドロップ対応のファイルアップロードエリアを作って。ファイルリストも表示して」</div>
+        <div class="demo-area">
+          <div style="max-width: 480px">
+            <div class="file-upload-area" id="fileUploadArea"
+                 onclick="document.getElementById('fileInput').click()"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event)">
+              <div class="upload-icon">&#128193;</div>
+              <div class="upload-text">ドラッグ&ドロップ またはクリック</div>
+              <div class="upload-hint">PNG, JPG, PDF（最大10MB）</div>
+              <input type="file" id="fileInput" multiple onchange="handleFileSelect(this.files)" accept=".png,.jpg,.jpeg,.pdf">
+            </div>
+            <div class="file-list" id="fileList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Search Autocomplete -->
+      <div class="demo-section" id="autocomplete">
+        <h2>Search Autocomplete（検索オートコンプリート）</h2>
+        <div class="desc">
+          テキスト入力に連動して候補をリアルタイムで表示するUI。ユーザーが全て入力する手間を省き、正確な値を選ばせるのに有効。Google検索、住所入力、メンション機能などで広く使用。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> Google検索サジェスト、住所入力の自動補完、@メンション、タグ入力
+        </div>
+        <div class="ai-prompt">「検索バーに入力したら候補がドロップダウンで出るようにして。矢印キーでも選択可能に」</div>
+        <div class="demo-area">
+          <div class="autocomplete-wrapper" id="autocompleteWrapper">
+            <span class="autocomplete-icon">&#128269;</span>
+            <input type="text" class="autocomplete-input" id="autocompleteInput"
+                   placeholder="都市名を入力（例: 東京）"
+                   oninput="handleAutocomplete(this.value)"
+                   onkeydown="handleAutocompleteKey(event)"
+                   onfocus="handleAutocomplete(this.value)">
+            <div class="autocomplete-list" id="autocompleteList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Date Picker -->
+      <div class="demo-section" id="datepicker">
+        <h2>Date Picker（日付選択）</h2>
+        <div class="desc">
+          カレンダーUIから日付を選択するコンポーネント。テキスト入力より入力ミスが少なく、直感的な操作が可能。月送りナビゲーション、今日のハイライト、選択日のハイライトが基本機能。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> ホテル予約のチェックイン日、イベント日程選択、誕生日入力、期間フィルタ
+        </div>
+        <div class="ai-prompt">「日付選択のカレンダーUIを作って。月の切替と今日のハイライト付きで」</div>
+        <div class="demo-area">
+          <div class="datepicker-wrapper">
+            <div class="form-group">
+              <label>日付を選択</label>
+              <div class="datepicker-input-wrapper">
+                <span class="datepicker-cal-icon">&#128197;</span>
+                <input type="text" class="datepicker-input" id="datepickerInput"
+                       placeholder="日付を選択..."
+                       readonly
+                       onclick="toggleDatepicker()">
+              </div>
+            </div>
+            <div class="datepicker-calendar" id="datepickerCalendar">
+              <div class="datepicker-header">
+                <button onclick="changeMonth(-1)">&#8249;</button>
+                <span class="datepicker-month-year" id="datepickerMonthYear"></span>
+                <button onclick="changeMonth(1)">&#8250;</button>
+              </div>
+              <div class="datepicker-weekdays">
+                <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+              </div>
+              <div class="datepicker-days" id="datepickerDays"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. Range Slider -->
+      <div class="demo-section" id="range-slider">
+        <h2>Range Slider（レンジスライダー）</h2>
+        <div class="desc">
+          つまみをドラッグして値を連続的に変更するUI。数値入力よりも直感的で、大まかな値の設定に向いている。音量、明るさ、価格帯フィルタなどに使用。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 動画の音量調整、画像のフィルタ強度、価格帯フィルタ、設定のスライダー
+        </div>
+        <div class="ai-prompt">「価格帯をスライダーで選べるようにして。現在の値をリアルタイムで表示して」</div>
+        <div class="demo-area">
+          <div class="range-slider-container">
+            <div class="range-slider-label">
+              <span>予算上限</span>
+              <span class="range-slider-value" id="rangeValue">&yen;50,000</span>
+            </div>
+            <input type="range" class="range-slider" id="priceRange"
+                   min="0" max="100000" value="50000" step="5000"
+                   oninput="updateRangeValue(this.value)"
+                   style="background: linear-gradient(to right, #1a73e8 50%, #e0e0e0 50%)">
+            <div class="range-ticks">
+              <span>&yen;0</span>
+              <span>&yen;25,000</span>
+              <span>&yen;50,000</span>
+              <span>&yen;75,000</span>
+              <span>&yen;100,000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. Rating -->
+      <div class="demo-section" id="rating">
+        <h2>Rating（レーティング）</h2>
+        <div class="desc">
+          星（や他の図形）をクリックして評価を入力するUI。1〜5段階が一般的。ホバー時にプレビューを表示し、クリックで確定する。レビュー投稿や満足度調査に必須。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 商品レビューの星評価、アプリストアの評価、レストラン評価、サービス満足度
+        </div>
+        <div class="ai-prompt">「5段階の星評価UIを作って。ホバーでプレビュー、クリックで確定。選択数も表示して」</div>
+        <div class="demo-area">
+          <div class="rating-container">
+            <div class="rating-stars" id="ratingStars"
+                 onmouseleave="resetRatingHover()">
+              <span class="rating-star" data-value="1"
+                    onmouseenter="previewRating(1)"
+                    onclick="setRating(1)">&#9733;</span>
+              <span class="rating-star" data-value="2"
+                    onmouseenter="previewRating(2)"
+                    onclick="setRating(2)">&#9733;</span>
+              <span class="rating-star" data-value="3"
+                    onmouseenter="previewRating(3)"
+                    onclick="setRating(3)">&#9733;</span>
+              <span class="rating-star" data-value="4"
+                    onmouseenter="previewRating(4)"
+                    onclick="setRating(4)">&#9733;</span>
+              <span class="rating-star" data-value="5"
+                    onmouseenter="previewRating(5)"
+                    onclick="setRating(5)">&#9733;</span>
+            </div>
+            <div class="rating-text" id="ratingText">
+              <strong>0</strong> / 5
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button onclick="setRating(0)" class="secondary" style="font-size:12px;padding:6px 14px">リセット</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. Color Picker -->
+      <div class="demo-section" id="color-picker">
+        <h2>Color Picker（カラーピッカー）</h2>
+        <div class="desc">
+          色を視覚的に選択するUI。プリセットのカラースウォッチから選ぶパターンと、HEX/RGB入力で自由に指定するパターンがある。テーマカスタマイズ、ラベル色選択などに使用。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> テーマカラー変更、タグの色分け、描画ツールの色選択、ブランドカラー設定
+        </div>
+        <div class="ai-prompt">「カラーピッカーを作って。プリセット色のグリッド＋HEX入力＋プレビュー円を表示して」</div>
+        <div class="demo-area">
+          <div class="color-picker-container">
+            <div>
+              <p style="color:#333;font-size:13px;margin-bottom:10px;font-weight:500">プリセットカラー</p>
+              <div class="color-swatches" id="colorSwatches">
+                <!-- Row 1: Reds & Pinks -->
+                <div class="color-swatch" style="background:#f44336" data-color="#f44336" data-name="Red" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#e91e63" data-color="#e91e63" data-name="Pink" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#9c27b0" data-color="#9c27b0" data-name="Purple" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#673ab7" data-color="#673ab7" data-name="Deep Purple" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#3f51b5" data-color="#3f51b5" data-name="Indigo" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#2196f3" data-color="#2196f3" data-name="Blue" onclick="pickColor(this)"></div>
+                <!-- Row 2: Blues & Greens -->
+                <div class="color-swatch" style="background:#03a9f4" data-color="#03a9f4" data-name="Light Blue" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#00bcd4" data-color="#00bcd4" data-name="Cyan" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#009688" data-color="#009688" data-name="Teal" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#4caf50" data-color="#4caf50" data-name="Green" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#8bc34a" data-color="#8bc34a" data-name="Light Green" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#cddc39" data-color="#cddc39" data-name="Lime" onclick="pickColor(this)"></div>
+                <!-- Row 3: Yellows & Neutrals -->
+                <div class="color-swatch" style="background:#ffeb3b" data-color="#ffeb3b" data-name="Yellow" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#ffc107" data-color="#ffc107" data-name="Amber" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#ff9800" data-color="#ff9800" data-name="Orange" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#ff5722" data-color="#ff5722" data-name="Deep Orange" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#795548" data-color="#795548" data-name="Brown" onclick="pickColor(this)"></div>
+                <div class="color-swatch" style="background:#607d8b" data-color="#607d8b" data-name="Blue Grey" onclick="pickColor(this)"></div>
+              </div>
+            </div>
+            <div class="color-preview-area">
+              <div class="color-preview-circle" id="colorPreview" style="background:#1a73e8"></div>
+              <div class="color-hex-input">
+                <span>#</span>
+                <input type="text" id="colorHexInput" value="1a73e8" maxlength="6"
+                       oninput="handleHexInput(this.value)">
+              </div>
+              <div class="color-name" id="colorName">Blue (default)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ========== Sidebar active link tracking ==========
+    function updateActiveLink() {
+      var sections = document.querySelectorAll('.demo-section');
+      var links = document.querySelectorAll('.legend-item');
+      var current = '';
+
+      sections.forEach(function(section) {
+        var rect = section.getBoundingClientRect();
+        if (rect.top <= 150) {
+          current = section.id;
+        }
+      });
+
+      links.forEach(function(link) {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    document.querySelector('.content-area').addEventListener('scroll', updateActiveLink);
+    window.addEventListener('scroll', updateActiveLink);
+
+    // ========== Dark Mode Toggle ==========
+    document.getElementById('darkModeToggle').addEventListener('change', function() {
+      document.body.classList.toggle('dark-mode', this.checked);
+      localStorage.setItem('darkMode', this.checked ? 'on' : 'off');
+    });
+
+    if (localStorage.getItem('darkMode') === 'on') {
+      document.body.classList.add('dark-mode');
+      document.getElementById('darkModeToggle').checked = true;
+    }
+
+    // ========== 3. Checkbox ==========
+    function handleSelectAll(checkbox) {
+      var checkboxes = document.querySelectorAll('.genre-checkbox');
+      checkboxes.forEach(function(cb) {
+        cb.checked = checkbox.checked;
+      });
+    }
+
+    function updateSelectAll() {
+      var checkboxes = document.querySelectorAll('.genre-checkbox');
+      var selectAll = document.getElementById('selectAll');
+      var total = checkboxes.length;
+      var checked = 0;
+      checkboxes.forEach(function(cb) { if (cb.checked) checked++; });
+
+      if (checked === 0) {
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+      } else if (checked === total) {
+        selectAll.checked = true;
+        selectAll.indeterminate = false;
+      } else {
+        selectAll.checked = false;
+        selectAll.indeterminate = true;
+      }
+    }
+
+    // Initialize selectAll state
+    updateSelectAll();
+
+    // ========== 4. Radio Button ==========
+    document.querySelectorAll('input[name="shipping"]').forEach(function(radio) {
+      radio.addEventListener('change', function() {
+        var labels = {
+          'normal': '通常配送（無料）',
+          'express': '速達（+500円）',
+          'sameday': '当日配送（+1,200円）'
+        };
+        document.getElementById('shippingResult').innerHTML =
+          '選択中: <strong>' + labels[this.value] + '</strong>';
+      });
+    });
+
+    // ========== 5. Custom Select ==========
+    function toggleSelect(id) {
+      var wrapper = document.getElementById(id);
+      var trigger = wrapper.querySelector('.custom-select-trigger');
+      var dropdown = wrapper.querySelector('.custom-select-dropdown');
+      var isOpen = dropdown.classList.contains('open');
+
+      // Close all other selects
+      document.querySelectorAll('.custom-select-dropdown').forEach(function(d) {
+        d.classList.remove('open');
+      });
+      document.querySelectorAll('.custom-select-trigger').forEach(function(t) {
+        t.classList.remove('open');
+      });
+
+      if (!isOpen) {
+        dropdown.classList.add('open');
+        trigger.classList.add('open');
+        var searchInput = dropdown.querySelector('input');
+        if (searchInput) {
+          setTimeout(function() { searchInput.focus(); }, 50);
+        }
+      }
+    }
+
+    function selectOption(id, value) {
+      var wrapper = document.getElementById(id);
+      var trigger = wrapper.querySelector('.custom-select-trigger');
+      var dropdown = wrapper.querySelector('.custom-select-dropdown');
+      var valueSpan = trigger.querySelector('.select-value');
+
+      // Update selected state
+      wrapper.querySelectorAll('.custom-select-option').forEach(function(opt) {
+        opt.classList.remove('selected');
+        if (opt.textContent.trim() === value) {
+          opt.classList.add('selected');
+        }
+      });
+
+      valueSpan.textContent = value;
+      dropdown.classList.remove('open');
+      trigger.classList.remove('open');
+    }
+
+    function filterSelectOptions(id, query) {
+      var wrapper = document.getElementById(id);
+      var options = wrapper.querySelectorAll('.custom-select-option');
+      var lowerQuery = query.toLowerCase();
+
+      options.forEach(function(opt) {
+        if (opt.textContent.toLowerCase().indexOf(lowerQuery) !== -1) {
+          opt.classList.remove('hidden');
+        } else {
+          opt.classList.add('hidden');
+        }
+      });
+    }
+
+    // Close select on outside click
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.custom-select-wrapper')) {
+        document.querySelectorAll('.custom-select-dropdown').forEach(function(d) {
+          d.classList.remove('open');
+        });
+        document.querySelectorAll('.custom-select-trigger').forEach(function(t) {
+          t.classList.remove('open');
+        });
+      }
+    });
+
+    // ========== 6. File Upload ==========
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('fileUploadArea').classList.add('dragover');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('fileUploadArea').classList.remove('dragover');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('fileUploadArea').classList.remove('dragover');
+      var files = e.dataTransfer.files;
+      addFilesToList(files);
+    }
+
+    function handleFileSelect(files) {
+      addFilesToList(files);
+    }
+
+    function addFilesToList(files) {
+      var list = document.getElementById('fileList');
+
+      for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        var size = file.size < 1024 ? file.size + ' B'
+          : file.size < 1048576 ? (file.size / 1024).toFixed(1) + ' KB'
+          : (file.size / 1048576).toFixed(1) + ' MB';
+
+        var ext = file.name.split('.').pop().toLowerCase();
+        var icon = ext === 'pdf' ? '\uD83D\uDCC4' : '\uD83D\uDDBC\uFE0F';
+
+        var item = document.createElement('div');
+        item.className = 'file-item';
+        item.innerHTML =
+          '<span class="file-icon">' + icon + '</span>' +
+          '<span class="file-name">' + file.name + '</span>' +
+          '<span class="file-size">' + size + '</span>' +
+          '<button class="file-remove" onclick="this.parentElement.remove()">&times;</button>';
+        list.appendChild(item);
+      }
+
+      // Reset the file input so same file can be added again
+      document.getElementById('fileInput').value = '';
+    }
+
+    // ========== 7. Search Autocomplete ==========
+    var cities = [
+      { name: '東京', region: '関東' },
+      { name: '大阪', region: '関西' },
+      { name: '名古屋', region: '中部' },
+      { name: '札幌', region: '北海道' },
+      { name: '福岡', region: '九州' },
+      { name: '横浜', region: '関東' },
+      { name: '京都', region: '関西' },
+      { name: '神戸', region: '関西' },
+      { name: '仙台', region: '東北' },
+      { name: '広島', region: '中国' },
+      { name: '那覇', region: '沖縄' },
+      { name: '千葉', region: '関東' },
+      { name: '新潟', region: '中部' },
+      { name: '金沢', region: '北陸' },
+      { name: '熊本', region: '九州' }
+    ];
+
+    var highlightedIndex = -1;
+
+    function handleAutocomplete(value) {
+      var list = document.getElementById('autocompleteList');
+      highlightedIndex = -1;
+
+      if (!value.trim()) {
+        list.classList.remove('open');
+        list.innerHTML = '';
+        return;
+      }
+
+      var matches = cities.filter(function(city) {
+        return city.name.indexOf(value) !== -1 || city.region.indexOf(value) !== -1;
+      });
+
+      if (matches.length === 0) {
+        list.classList.remove('open');
+        list.innerHTML = '';
+        return;
+      }
+
+      list.innerHTML = '';
+      matches.forEach(function(city, index) {
+        var item = document.createElement('div');
+        item.className = 'autocomplete-item';
+        item.setAttribute('data-index', index);
+
+        // Highlight matching text
+        var highlighted = city.name.replace(value, '<span class="match">' + value + '</span>');
+        item.innerHTML = '<span>' + highlighted + '</span><span style="font-size:12px;color:#888">' + city.region + '</span>';
+        item.onclick = function() {
+          document.getElementById('autocompleteInput').value = city.name;
+          list.classList.remove('open');
+        };
+        list.appendChild(item);
+      });
+
+      list.classList.add('open');
+    }
+
+    function handleAutocompleteKey(e) {
+      var list = document.getElementById('autocompleteList');
+      var items = list.querySelectorAll('.autocomplete-item');
+
+      if (!list.classList.contains('open') || items.length === 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        highlightedIndex = Math.min(highlightedIndex + 1, items.length - 1);
+        updateHighlight(items);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        highlightedIndex = Math.max(highlightedIndex - 1, 0);
+        updateHighlight(items);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (highlightedIndex >= 0 && items[highlightedIndex]) {
+          items[highlightedIndex].click();
+        }
+      } else if (e.key === 'Escape') {
+        list.classList.remove('open');
+      }
+    }
+
+    function updateHighlight(items) {
+      items.forEach(function(item, i) {
+        item.classList.toggle('highlighted', i === highlightedIndex);
+      });
+      if (highlightedIndex >= 0 && items[highlightedIndex]) {
+        items[highlightedIndex].scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    // Close autocomplete on outside click
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('#autocompleteWrapper')) {
+        document.getElementById('autocompleteList').classList.remove('open');
+      }
+    });
+
+    // ========== 8. Date Picker ==========
+    var dpYear, dpMonth, dpSelectedDate;
+
+    function initDatepicker() {
+      var now = new Date();
+      dpYear = now.getFullYear();
+      dpMonth = now.getMonth();
+      dpSelectedDate = null;
+      renderCalendar();
+    }
+
+    function toggleDatepicker() {
+      var cal = document.getElementById('datepickerCalendar');
+      cal.classList.toggle('open');
+    }
+
+    function changeMonth(delta) {
+      dpMonth += delta;
+      if (dpMonth < 0) {
+        dpMonth = 11;
+        dpYear--;
+      } else if (dpMonth > 11) {
+        dpMonth = 0;
+        dpYear++;
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      var monthNames = ['1月', '2月', '3月', '4月', '5月', '6月',
+                        '7月', '8月', '9月', '10月', '11月', '12月'];
+      document.getElementById('datepickerMonthYear').textContent = dpYear + '年 ' + monthNames[dpMonth];
+
+      var daysContainer = document.getElementById('datepickerDays');
+      daysContainer.innerHTML = '';
+
+      var firstDay = new Date(dpYear, dpMonth, 1).getDay();
+      var daysInMonth = new Date(dpYear, dpMonth + 1, 0).getDate();
+      var daysInPrevMonth = new Date(dpYear, dpMonth, 0).getDate();
+
+      var today = new Date();
+      var todayStr = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+
+      // Previous month days
+      for (var i = firstDay - 1; i >= 0; i--) {
+        var day = document.createElement('div');
+        day.className = 'datepicker-day other-month';
+        day.textContent = daysInPrevMonth - i;
+        daysContainer.appendChild(day);
+      }
+
+      // Current month days
+      for (var d = 1; d <= daysInMonth; d++) {
+        var day = document.createElement('div');
+        day.className = 'datepicker-day';
+        day.textContent = d;
+
+        var dateStr = dpYear + '-' + (dpMonth + 1) + '-' + d;
+        if (dateStr === todayStr) {
+          day.classList.add('today');
+        }
+        if (dpSelectedDate && dateStr === dpSelectedDate) {
+          day.classList.add('selected');
+        }
+
+        (function(date, dayNum) {
+          day.onclick = function() {
+            dpSelectedDate = date;
+            var formatted = dpYear + '/' + String(dpMonth + 1).padStart(2, '0') + '/' + String(dayNum).padStart(2, '0');
+            document.getElementById('datepickerInput').value = formatted;
+            renderCalendar();
+            setTimeout(function() {
+              document.getElementById('datepickerCalendar').classList.remove('open');
+            }, 200);
+          };
+        })(dateStr, d);
+
+        daysContainer.appendChild(day);
+      }
+
+      // Next month days
+      var totalCells = firstDay + daysInMonth;
+      var remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (var i = 1; i <= remaining; i++) {
+        var day = document.createElement('div');
+        day.className = 'datepicker-day other-month';
+        day.textContent = i;
+        daysContainer.appendChild(day);
+      }
+    }
+
+    // Close datepicker on outside click
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.datepicker-wrapper')) {
+        document.getElementById('datepickerCalendar').classList.remove('open');
+      }
+    });
+
+    initDatepicker();
+
+    // ========== 9. Range Slider ==========
+    function updateRangeValue(value) {
+      var formatted = parseInt(value).toLocaleString();
+      document.getElementById('rangeValue').textContent = '\u00a5' + formatted;
+
+      // Update slider background gradient
+      var slider = document.getElementById('priceRange');
+      var percent = (value - slider.min) / (slider.max - slider.min) * 100;
+      slider.style.background = 'linear-gradient(to right, #1a73e8 ' + percent + '%, #e0e0e0 ' + percent + '%)';
+    }
+
+    // Initialize slider background
+    updateRangeValue(document.getElementById('priceRange').value);
+
+    // ========== 10. Rating ==========
+    var currentRating = 0;
+
+    function previewRating(value) {
+      var stars = document.querySelectorAll('.rating-star');
+      stars.forEach(function(star, index) {
+        star.classList.remove('hover-active');
+        if (index < value) {
+          star.classList.add('hover-active');
+        }
+      });
+    }
+
+    function resetRatingHover() {
+      var stars = document.querySelectorAll('.rating-star');
+      stars.forEach(function(star) {
+        star.classList.remove('hover-active');
+      });
+    }
+
+    function setRating(value) {
+      currentRating = value;
+      var stars = document.querySelectorAll('.rating-star');
+      stars.forEach(function(star, index) {
+        star.classList.toggle('active', index < value);
+      });
+
+      var labels = ['未評価', '悪い', 'いまいち', '普通', '良い', '最高！'];
+      var label = labels[value] || '';
+      document.getElementById('ratingText').innerHTML =
+        '<strong>' + value + '</strong> / 5' + (label ? ' &mdash; ' + label : '');
+    }
+
+    // ========== 11. Color Picker ==========
+    var currentColor = '#1a73e8';
+
+    function pickColor(swatch) {
+      var color = swatch.getAttribute('data-color');
+      var name = swatch.getAttribute('data-name');
+
+      // Update selected state
+      document.querySelectorAll('.color-swatch').forEach(function(s) {
+        s.classList.remove('selected');
+      });
+      swatch.classList.add('selected');
+
+      currentColor = color;
+      document.getElementById('colorPreview').style.background = color;
+      document.getElementById('colorHexInput').value = color.replace('#', '');
+      document.getElementById('colorName').textContent = name;
+    }
+
+    function handleHexInput(value) {
+      // Clean input - only hex characters
+      value = value.replace(/[^0-9a-fA-F]/g, '');
+      document.getElementById('colorHexInput').value = value;
+
+      if (value.length === 6 || value.length === 3) {
+        var color = '#' + value;
+        currentColor = color;
+        document.getElementById('colorPreview').style.background = color;
+        document.getElementById('colorName').textContent = 'Custom';
+
+        // Check if it matches a swatch
+        document.querySelectorAll('.color-swatch').forEach(function(s) {
+          s.classList.remove('selected');
+          if (s.getAttribute('data-color').toLowerCase() === color.toLowerCase()) {
+            s.classList.add('selected');
+            document.getElementById('colorName').textContent = s.getAttribute('data-name');
+          }
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>

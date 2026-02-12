@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>フィードバック - UI百科事典</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <style>
+    /* ========== Page Accent ========== */
+    :root {
+      --accent-start: #4caf50;
+      --accent-end: #2196f3;
+    }
+
+    /* ========== Sidebar Accent Overrides ========== */
+    .legend-panel h2 {
+      color: #4caf50;
+    }
+
+    .legend-item:hover {
+      background: rgba(76, 175, 80, 0.1);
+    }
+
+    .legend-item.active {
+      background: rgba(76, 175, 80, 0.2);
+      border: 1px solid #4caf50;
+    }
+
+    /* ========== Toast ========== */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .toast {
+      background: #323232;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 8px;
+      margin-top: 8px;
+      animation: slideIn 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .toast.success { background: #0f9d58; }
+    .toast.error { background: #db4437; }
+    .toast.warning { background: #f4b400; color: #333; }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ========== Alert ========== */
+    .alert {
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .alert-info { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+    .alert-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .alert-warning { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+    .alert-error { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+
+    .alert-icon { font-size: 1.2rem; }
+    .alert-content { flex: 1; }
+    .alert-title { font-weight: 600; margin-bottom: 4px; }
+    .alert-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      opacity: 0.7;
+      padding: 0;
+      margin: 0;
+      line-height: 1;
+      color: inherit;
+    }
+    .alert-close:hover { opacity: 1; transform: scale(1.1); }
+
+    /* ========== Progress Bar ========== */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #1a73e8;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    /* ========== Spinner ========== */
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e0e0e0;
+      border-top-color: #1a73e8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ========== Skeleton ========== */
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+    }
+    .skeleton-text { height: 16px; margin-bottom: 8px; }
+    .skeleton-title { height: 24px; width: 60%; margin-bottom: 12px; }
+    .skeleton-avatar { width: 48px; height: 48px; border-radius: 50%; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ========== Snackbar ========== */
+    .snackbar-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .snackbar {
+      background: #323232;
+      color: white;
+      padding: 14px 16px 14px 24px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      animation: snackbarSlideUp 0.3s ease;
+      min-width: 300px;
+    }
+
+    .snackbar-message {
+      flex: 1;
+      font-size: 14px;
+    }
+
+    .snackbar-action {
+      background: none;
+      border: none;
+      color: #bb86fc;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 4px;
+      margin: 0;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .snackbar-action:hover {
+      background: rgba(187, 134, 252, 0.15);
+    }
+
+    @keyframes snackbarSlideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ========== Inline Validation ========== */
+    .validation-group {
+      margin-bottom: 20px;
+      max-width: 400px;
+    }
+
+    .validation-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .validation-input-wrapper {
+      position: relative;
+    }
+
+    .validation-input {
+      width: 100%;
+      padding: 10px 40px 10px 14px;
+      border: 2px solid #d0d0d0;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+      background: white;
+      color: #333;
+    }
+
+    .validation-input:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+    }
+
+    .validation-input.valid {
+      border-color: #0f9d58;
+    }
+
+    .validation-input.valid:focus {
+      box-shadow: 0 0 0 3px rgba(15,157,88,0.1);
+    }
+
+    .validation-input.invalid {
+      border-color: #db4437;
+    }
+
+    .validation-input.invalid:focus {
+      box-shadow: 0 0 0 3px rgba(219,68,55,0.1);
+    }
+
+    .validation-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .validation-icon.show {
+      opacity: 1;
+    }
+
+    .validation-message {
+      font-size: 12px;
+      margin-top: 4px;
+      min-height: 18px;
+      transition: color 0.2s;
+    }
+
+    .validation-message.success {
+      color: #0f9d58;
+    }
+
+    .validation-message.error {
+      color: #db4437;
+    }
+
+    /* ========== Confirmation Dialog ========== */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .confirm-overlay.active {
+      display: flex;
+    }
+
+    .confirm-dialog {
+      background: white;
+      color: #333;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 440px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: dialogFadeIn 0.2s ease;
+    }
+
+    @keyframes dialogFadeIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .confirm-header {
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .confirm-icon {
+      width: 40px;
+      height: 40px;
+      background: #ffebee;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .confirm-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .confirm-body {
+      padding: 16px 24px 24px;
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .confirm-body .item-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .confirm-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .confirm-footer .btn-cancel {
+      background: #f1f3f4;
+      color: #333;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .confirm-footer .btn-cancel:hover {
+      background: #e8eaed;
+    }
+
+    .confirm-footer .btn-delete {
+      background: #db4437;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .confirm-footer .btn-delete:hover {
+      background: #c62828;
+    }
+
+    /* Deletable item list for demo */
+    .deletable-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .deletable-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: white;
+      transition: background 0.2s;
+    }
+
+    .deletable-item:hover {
+      background: #f8f9fa;
+    }
+
+    .deletable-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #333;
+    }
+
+    .deletable-item-icon {
+      font-size: 1.2rem;
+    }
+
+    .btn-delete-small {
+      background: none;
+      border: 1px solid #ef9a9a;
+      color: #db4437;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      margin: 0;
+      transition: all 0.2s;
+    }
+
+    .btn-delete-small:hover {
+      background: #ffebee;
+      border-color: #db4437;
+    }
+
+    /* ========== Dark Mode Toggle Button ========== */
+    .dark-mode-toggle {
+      position: fixed;
+      top: 14px;
+      right: 20px;
+      z-index: 1001;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #eee;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      margin: 0;
+      transition: all 0.2s;
+    }
+
+    .dark-mode-toggle:hover {
+      background: rgba(255,255,255,0.25);
+    }
+
+    body.dark-mode .dark-mode-toggle {
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* ========== Dark Mode Overrides ========== */
+    body.dark-mode .progress-bar {
+      background: #333;
+    }
+
+    body.dark-mode .alert-info {
+      background: #0d2137;
+      color: #90caf9;
+      border-color: #1565c0;
+    }
+
+    body.dark-mode .alert-success {
+      background: #0d2a18;
+      color: #a5d6a7;
+      border-color: #2e7d32;
+    }
+
+    body.dark-mode .alert-warning {
+      background: #2a2005;
+      color: #ffcc80;
+      border-color: #e65100;
+    }
+
+    body.dark-mode .alert-error {
+      background: #2a0d0d;
+      color: #ef9a9a;
+      border-color: #c62828;
+    }
+
+    body.dark-mode .skeleton {
+      background: linear-gradient(90deg, #2a2a3e 25%, #333352 50%, #2a2a3e 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    body.dark-mode .snackbar {
+      background: #424242;
+    }
+
+    body.dark-mode .validation-input {
+      background: var(--bg-darker);
+      border-color: #444;
+      color: #eee;
+    }
+
+    body.dark-mode .validation-group label {
+      color: #ccc;
+    }
+
+    body.dark-mode .confirm-dialog {
+      background: var(--bg-darker);
+      color: #eee;
+    }
+
+    body.dark-mode .confirm-title {
+      color: #eee;
+    }
+
+    body.dark-mode .confirm-body {
+      color: #aaa;
+    }
+
+    body.dark-mode .confirm-body .item-name {
+      color: #eee;
+    }
+
+    body.dark-mode .confirm-footer {
+      border-top-color: #333;
+    }
+
+    body.dark-mode .confirm-footer .btn-cancel {
+      background: #333;
+      color: #ccc;
+    }
+
+    body.dark-mode .confirm-footer .btn-cancel:hover {
+      background: #444;
+    }
+
+    body.dark-mode .confirm-icon {
+      background: #3a1515;
+    }
+
+    body.dark-mode .deletable-item {
+      background: var(--bg-dark);
+      border-color: #333;
+    }
+
+    body.dark-mode .deletable-item:hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    body.dark-mode .deletable-item-info {
+      color: #eee;
+    }
+
+    body.dark-mode .btn-delete-small {
+      border-color: #7a2020;
+      color: #ef9a9a;
+    }
+
+    body.dark-mode .btn-delete-small:hover {
+      background: #3a1515;
+      border-color: #ef9a9a;
+    }
+
+    /* ========== Comparison table for Snackbar vs Toast ========== */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 8px 12px;
+      border: 1px solid #e0e0e0;
+      text-align: left;
+    }
+
+    .compare-table th {
+      background: #f0f0f0;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .compare-table td {
+      color: #555;
+    }
+
+    body.dark-mode .compare-table th {
+      background: #2a2a3e;
+      color: #eee;
+      border-color: #444;
+    }
+
+    body.dark-mode .compare-table td {
+      color: #ccc;
+      border-color: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- サイトナビゲーション -->
+  <nav class="site-nav">
+    <div class="site-nav-brand">
+      <a href="index.html">&#x1F3E0; ホーム</a>
+      <span class="site-nav-title">/ フィードバック</span>
+    </div>
+    <div class="site-nav-links">
+      <a href="ui-anatomy-guide.html">&#x1F5FA;&#xFE0F; 構造</a>
+      <a href="ui-navigation.html">&#x1F9ED; ナビ</a>
+      <a href="ui-overlays.html">&#x1F4E6; オーバーレイ</a>
+      <a href="ui-feedback.html" class="active">&#x1F514; フィードバック</a>
+      <a href="ui-data-display.html">&#x1F4CA; データ</a>
+      <a href="ui-forms.html">&#x1F4DD; フォーム</a>
+    </div>
+  </nav>
+
+  <!-- ダークモードトグル -->
+  <button class="dark-mode-toggle" id="darkModeToggle" title="ダークモード切替">&#x1F319;</button>
+
+  <div class="main-layout">
+    <!-- 左サイドバー -->
+    <div class="legend-panel">
+      <h2>フィードバック UI 一覧</h2>
+
+      <div class="legend-category">
+        <div class="legend-category-title">通知・メッセージ</div>
+
+        <a href="#toast" class="legend-item">
+          <div class="legend-color" style="background:#4caf50">&#x1F35E;</div>
+          <div class="legend-text">
+            <h3>Toast</h3>
+            <p>一時的に表示される通知メッセージ</p>
+          </div>
+        </a>
+
+        <a href="#snackbar" class="legend-item">
+          <div class="legend-color" style="background:#7c4dff">&#x1F4AC;</div>
+          <div class="legend-text">
+            <h3>Snackbar</h3>
+            <p>アクション付き通知（Toastとの違い）</p>
+          </div>
+        </a>
+
+        <a href="#alert" class="legend-item">
+          <div class="legend-color" style="background:#ff9800">&#x26A0;&#xFE0F;</div>
+          <div class="legend-text">
+            <h3>Alert</h3>
+            <p>重要な情報を伝えるバナー</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="legend-category">
+        <div class="legend-category-title">進捗・読み込み</div>
+
+        <a href="#progress" class="legend-item">
+          <div class="legend-color" style="background:#2196f3">&#x1F4CA;</div>
+          <div class="legend-text">
+            <h3>Progress Bar</h3>
+            <p>処理の進捗を示すバー</p>
+          </div>
+        </a>
+
+        <a href="#spinner" class="legend-item">
+          <div class="legend-color" style="background:#00bcd4">&#x23F3;</div>
+          <div class="legend-text">
+            <h3>Spinner</h3>
+            <p>読み込み中を示す回転アイコン</p>
+          </div>
+        </a>
+
+        <a href="#skeleton" class="legend-item">
+          <div class="legend-color" style="background:#607d8b">&#x25A2;</div>
+          <div class="legend-text">
+            <h3>Skeleton</h3>
+            <p>コンテンツ読み込み中の仮表示</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="legend-category">
+        <div class="legend-category-title">確認・バリデーション</div>
+
+        <a href="#inline-validation" class="legend-item">
+          <div class="legend-color" style="background:#0f9d58">&#x2714;&#xFE0F;</div>
+          <div class="legend-text">
+            <h3>Inline Validation</h3>
+            <p>リアルタイムフォーム入力チェック</p>
+          </div>
+        </a>
+
+        <a href="#confirm-dialog" class="legend-item">
+          <div class="legend-color" style="background:#db4437">&#x1F6A8;</div>
+          <div class="legend-text">
+            <h3>Confirmation Dialog</h3>
+            <p>破壊的操作の確認ダイアログ</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- 右コンテンツエリア -->
+    <div class="content-area">
+
+      <!-- ===== 1. Toast ===== -->
+      <div class="demo-section" id="toast">
+        <h2>Toast（トースト）</h2>
+        <div class="desc">
+          画面の隅（通常は右下や上部）に一時的に表示される通知メッセージ。2〜5秒程度で自動的に消える。ユーザーの操作を妨げずに結果を伝える。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 「保存しました」「コピーしました」「送信完了」「ネットワークエラー」「新しいメッセージがあります」
+        </div>
+        <div class="ai-prompt">「保存ボタンを押したら右下にトーストで『保存しました』と表示して」</div>
+        <div class="demo-area">
+          <button onclick="showToast('default')">通常</button>
+          <button onclick="showToast('success')" style="background:#0f9d58">成功</button>
+          <button onclick="showToast('error')" style="background:#db4437">エラー</button>
+          <button onclick="showToast('warning')" style="background:#f4b400;color:#333">警告</button>
+        </div>
+      </div>
+
+      <!-- ===== 2. Snackbar ===== -->
+      <div class="demo-section" id="snackbar">
+        <h2>Snackbar（スナックバー）</h2>
+        <div class="desc">
+          Toastに似た一時通知だが、<strong>アクションボタン</strong>（「元に戻す」「詳細を見る」など）を含む点が異なる。画面下部中央に表示され、5秒後に自動消滅するか、アクションボタンをクリックすると消える。Material Designで定義された標準パターン。
+        </div>
+
+        <table class="compare-table">
+          <tr>
+            <th></th>
+            <th>Toast</th>
+            <th>Snackbar</th>
+          </tr>
+          <tr>
+            <td><strong>アクションボタン</strong></td>
+            <td>なし（通知のみ）</td>
+            <td>あり（「元に戻す」等）</td>
+          </tr>
+          <tr>
+            <td><strong>表示位置</strong></td>
+            <td>右下・上部など</td>
+            <td>下部中央</td>
+          </tr>
+          <tr>
+            <td><strong>用途</strong></td>
+            <td>結果を知らせるだけ</td>
+            <td>結果 + 操作の取り消し・追加アクション</td>
+          </tr>
+        </table>
+
+        <div class="example-text" style="margin-top:16px">
+          <strong>具体例:</strong> Gmailの「メールをアーカイブしました [元に戻す]」、「ファイルを削除しました [元に戻す]」、「設定を保存しました [詳細を見る]」
+        </div>
+        <div class="ai-prompt">「削除後にスナックバーで『アイテムを削除しました』と表示して、『元に戻す』ボタンを付けて」</div>
+        <div class="demo-area">
+          <button onclick="showSnackbar('delete')">削除のSnackbar</button>
+          <button onclick="showSnackbar('archive')" style="background:#0f9d58">アーカイブのSnackbar</button>
+          <button onclick="showSnackbar('save')" style="background:#2196f3">保存のSnackbar</button>
+        </div>
+      </div>
+
+      <!-- ===== 3. Alert ===== -->
+      <div class="demo-section" id="alert">
+        <h2>Alert（アラート）</h2>
+        <div class="desc">
+          重要な情報をユーザーに伝えるためのバナー。トーストと違い自動で消えず、ユーザーが閉じるか条件が解消されるまで表示される。情報・成功・警告・エラーの4種類が一般的。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> 「プランの有効期限が近づいています」「保存されていない変更があります」「メールアドレスを確認してください」
+        </div>
+        <div class="ai-prompt">「フォーム送信エラー時に上部にエラーアラートを表示して」</div>
+        <div class="demo-area">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+            <button onclick="showAlert('info')">&#x2139;&#xFE0F; 情報</button>
+            <button onclick="showAlert('success')" style="background:#0f9d58">&#x2705; 成功</button>
+            <button onclick="showAlert('warning')" style="background:#f4b400;color:#333">&#x26A0;&#xFE0F; 警告</button>
+            <button onclick="showAlert('error')" style="background:#db4437">&#x274C; エラー</button>
+          </div>
+          <div id="alertContainer"></div>
+        </div>
+      </div>
+
+      <!-- ===== 4. Progress Bar ===== -->
+      <div class="demo-section" id="progress">
+        <h2>Progress Bar（プログレスバー）</h2>
+        <div class="desc">
+          処理の進捗状況を視覚的に示す横長のバー。ファイルアップロード、ダウンロード、ステップ完了率などに使用。ユーザーに「どれくらい待てばいいか」を伝える。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> ファイルアップロードの進捗、プロフィール完成度、学習コース進捗、アンケート回答の進み具合
+        </div>
+        <div class="ai-prompt">「ファイルアップロード中にプログレスバーで進捗を表示して」</div>
+        <div class="demo-area">
+          <p style="margin-bottom:8px;color:#333">進捗: <span id="progressValue">0</span>%</p>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button onclick="animateProgress()">&#x25B6; 開始</button>
+            <button onclick="resetProgress()" class="secondary">&#x21BA; リセット</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 5. Spinner ===== -->
+      <div class="demo-section" id="spinner">
+        <h2>Spinner（スピナー）</h2>
+        <div class="desc">
+          処理中・読み込み中を示す回転するアイコン。プログレスバーと違い「進捗は不明だが処理中」を表す。ボタン内に小さく表示したり、画面中央に大きく表示したりする。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> データ取得中の画面、ボタン押下後の処理待ち、無限スクロールの追加読み込み
+        </div>
+        <div class="ai-prompt">「送信ボタンを押したらボタン内にスピナーを表示して」</div>
+        <div class="demo-area" style="display:flex;align-items:center;gap:20px">
+          <div class="spinner"></div>
+          <span style="color:#333">読み込み中...</span>
+        </div>
+      </div>
+
+      <!-- ===== 6. Skeleton ===== -->
+      <div class="demo-section" id="skeleton">
+        <h2>Skeleton（スケルトン）</h2>
+        <div class="desc">
+          コンテンツが読み込まれる前に、その形を模した灰色のプレースホルダーを表示するUI。スピナーより「何が表示されるか」の予測ができ、体感待ち時間が短く感じられる。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> YouTubeの動画一覧読み込み中、Facebookのフィード読み込み、記事カードの読み込み中
+        </div>
+        <div class="ai-prompt">「データ取得中はスケルトンUIを表示して」</div>
+        <div class="demo-area" style="display:flex;gap:16px;align-items:flex-start">
+          <div class="skeleton skeleton-avatar"></div>
+          <div style="flex:1">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text" style="width:80%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 7. Inline Validation ===== -->
+      <div class="demo-section" id="inline-validation">
+        <h2>Inline Validation（インラインバリデーション）</h2>
+        <div class="desc">
+          フォーム入力中にリアルタイムで正誤をフィードバックするUI。入力欄の横に&#x2714;や&#x2718;のアイコンを表示し、下部にメッセージを出す。送信前にエラーを修正でき、ユーザー体験が向上する。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> メールアドレスの形式チェック、パスワードの強度表示、ユーザー名の重複確認、必須項目の入力チェック
+        </div>
+        <div class="ai-prompt">「メールアドレス入力欄にリアルタイムバリデーションを付けて。正しい形式なら緑チェック、間違いなら赤バツを表示」</div>
+        <div class="demo-area">
+          <div class="validation-group">
+            <label>メールアドレス</label>
+            <div class="validation-input-wrapper">
+              <input type="text" class="validation-input" id="emailInput" placeholder="example@email.com" oninput="validateEmail(this)">
+              <span class="validation-icon" id="emailIcon"></span>
+            </div>
+            <div class="validation-message" id="emailMessage"></div>
+          </div>
+
+          <div class="validation-group">
+            <label>ユーザー名（3文字以上）</label>
+            <div class="validation-input-wrapper">
+              <input type="text" class="validation-input" id="usernameInput" placeholder="username" oninput="validateUsername(this)">
+              <span class="validation-icon" id="usernameIcon"></span>
+            </div>
+            <div class="validation-message" id="usernameMessage"></div>
+          </div>
+
+          <div class="validation-group">
+            <label>パスワード（8文字以上、英数字混在）</label>
+            <div class="validation-input-wrapper">
+              <input type="password" class="validation-input" id="passwordInput" placeholder="********" oninput="validatePassword(this)">
+              <span class="validation-icon" id="passwordIcon"></span>
+            </div>
+            <div class="validation-message" id="passwordMessage"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 8. Confirmation Dialog ===== -->
+      <div class="demo-section" id="confirm-dialog">
+        <h2>Confirmation Dialog（確認ダイアログ）</h2>
+        <div class="desc">
+          削除やキャンセルなどの<strong>破壊的操作</strong>（元に戻せない操作）の前に、ユーザーに確認を求めるダイアログ。アイテム名を含むメッセージで「本当に削除しますか？」と問い、誤操作を防ぐ。赤い削除ボタンで危険性を視覚的に伝える。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> ファイル削除、アカウント削除、データのリセット、下書きの破棄、コメントの削除
+        </div>
+        <div class="ai-prompt">「削除ボタンを押したら『本当に削除しますか？』の確認ダイアログを表示して。アイテム名を含めて、赤い削除ボタンとキャンセルボタンを付けて」</div>
+        <div class="demo-area">
+          <ul class="deletable-list" id="deletableList">
+            <li class="deletable-item" data-name="プロジェクト企画書.pdf">
+              <div class="deletable-item-info">
+                <span class="deletable-item-icon">&#x1F4C4;</span>
+                <span>プロジェクト企画書.pdf</span>
+              </div>
+              <button class="btn-delete-small" onclick="openConfirmDialog(this)">削除</button>
+            </li>
+            <li class="deletable-item" data-name="デザインモック_v2.fig">
+              <div class="deletable-item-info">
+                <span class="deletable-item-icon">&#x1F3A8;</span>
+                <span>デザインモック_v2.fig</span>
+              </div>
+              <button class="btn-delete-small" onclick="openConfirmDialog(this)">削除</button>
+            </li>
+            <li class="deletable-item" data-name="議事録_2026-02.md">
+              <div class="deletable-item-info">
+                <span class="deletable-item-icon">&#x1F4DD;</span>
+                <span>議事録_2026-02.md</span>
+              </div>
+              <button class="btn-delete-small" onclick="openConfirmDialog(this)">削除</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- トーストコンテナ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- スナックバーコンテナ -->
+  <div class="snackbar-container" id="snackbarContainer"></div>
+
+  <!-- 確認ダイアログ -->
+  <div class="confirm-overlay" id="confirmOverlay" onclick="closeConfirmDialog()">
+    <div class="confirm-dialog" onclick="event.stopPropagation()">
+      <div class="confirm-header">
+        <div class="confirm-icon">&#x26A0;&#xFE0F;</div>
+        <div class="confirm-title">本当に削除しますか？</div>
+      </div>
+      <div class="confirm-body">
+        <span class="item-name" id="confirmItemName"></span> を削除すると元に戻せません。この操作を続けますか？
+      </div>
+      <div class="confirm-footer">
+        <button class="btn-cancel" onclick="closeConfirmDialog()">キャンセル</button>
+        <button class="btn-delete" id="confirmDeleteBtn" onclick="confirmDelete()">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== Toast ==========
+    function showToast(type) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + type;
+
+      var messages = {
+        default: 'これは通知メッセージです',
+        success: '保存が完了しました！',
+        error: 'エラーが発生しました',
+        warning: '注意が必要です'
+      };
+
+      toast.textContent = messages[type];
+      container.appendChild(toast);
+
+      setTimeout(function() { toast.remove(); }, 3000);
+    }
+
+    // ========== Snackbar ==========
+    function showSnackbar(type) {
+      var container = document.getElementById('snackbarContainer');
+      var snackbar = document.createElement('div');
+      snackbar.className = 'snackbar';
+
+      var configs = {
+        delete: { message: 'アイテムを削除しました', action: '元に戻す' },
+        archive: { message: 'メールをアーカイブしました', action: '元に戻す' },
+        save: { message: '設定を保存しました', action: '詳細を見る' }
+      };
+
+      var config = configs[type];
+
+      var messageSpan = document.createElement('span');
+      messageSpan.className = 'snackbar-message';
+      messageSpan.textContent = config.message;
+
+      var actionBtn = document.createElement('button');
+      actionBtn.className = 'snackbar-action';
+      actionBtn.textContent = config.action;
+      actionBtn.onclick = function() {
+        showToast('success');
+        snackbar.remove();
+      };
+
+      snackbar.appendChild(messageSpan);
+      snackbar.appendChild(actionBtn);
+      container.appendChild(snackbar);
+
+      var autoRemoveTimer = setTimeout(function() { snackbar.remove(); }, 5000);
+
+      // If action is clicked, clear the auto-remove timer
+      actionBtn.addEventListener('click', function() {
+        clearTimeout(autoRemoveTimer);
+      });
+    }
+
+    // ========== Alert ==========
+    function showAlert(type) {
+      var container = document.getElementById('alertContainer');
+      var configs = {
+        info: { icon: '\u2139\uFE0F', title: 'お知らせ', message: '新機能がリリースされました。詳細はこちら。', cls: 'alert-info' },
+        success: { icon: '\u2705', title: '成功', message: '変更が正常に保存されました。', cls: 'alert-success' },
+        warning: { icon: '\u26A0\uFE0F', title: '警告', message: 'プランの有効期限があと3日です。', cls: 'alert-warning' },
+        error: { icon: '\u274C', title: 'エラー', message: '入力内容に問題があります。確認してください。', cls: 'alert-error' }
+      };
+      var config = configs[type];
+
+      var alert = document.createElement('div');
+      alert.className = 'alert ' + config.cls;
+      alert.innerHTML =
+        '<span class="alert-icon">' + config.icon + '</span>' +
+        '<div class="alert-content">' +
+          '<div class="alert-title">' + config.title + '</div>' +
+          '<div>' + config.message + '</div>' +
+        '</div>' +
+        '<button class="alert-close" onclick="this.parentElement.remove()">&times;</button>';
+      container.appendChild(alert);
+    }
+
+    // ========== Progress Bar ==========
+    var progressInterval = null;
+
+    function animateProgress() {
+      if (progressInterval) return;
+
+      var fill = document.getElementById('progressFill');
+      var text = document.getElementById('progressValue');
+      var value = parseInt(text.textContent) || 0;
+
+      progressInterval = setInterval(function() {
+        value += 2;
+        fill.style.width = value + '%';
+        text.textContent = value;
+
+        if (value >= 100) {
+          clearInterval(progressInterval);
+          progressInterval = null;
+        }
+      }, 50);
+    }
+
+    function resetProgress() {
+      if (progressInterval) {
+        clearInterval(progressInterval);
+        progressInterval = null;
+      }
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('progressValue').textContent = '0';
+    }
+
+    // ========== Inline Validation ==========
+    function validateEmail(input) {
+      var icon = document.getElementById('emailIcon');
+      var msg = document.getElementById('emailMessage');
+      var value = input.value.trim();
+
+      if (value === '') {
+        input.classList.remove('valid', 'invalid');
+        icon.classList.remove('show');
+        icon.textContent = '';
+        msg.textContent = '';
+        msg.className = 'validation-message';
+        return;
+      }
+
+      var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (emailRegex.test(value)) {
+        input.classList.remove('invalid');
+        input.classList.add('valid');
+        icon.textContent = '\u2714';
+        icon.style.color = '#0f9d58';
+        icon.classList.add('show');
+        msg.textContent = '\u6B63\u3057\u3044\u30E1\u30FC\u30EB\u30A2\u30C9\u30EC\u30B9\u306E\u5F62\u5F0F\u3067\u3059';
+        msg.className = 'validation-message success';
+      } else {
+        input.classList.remove('valid');
+        input.classList.add('invalid');
+        icon.textContent = '\u2718';
+        icon.style.color = '#db4437';
+        icon.classList.add('show');
+        msg.textContent = '\u6709\u52B9\u306A\u30E1\u30FC\u30EB\u30A2\u30C9\u30EC\u30B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044';
+        msg.className = 'validation-message error';
+      }
+    }
+
+    function validateUsername(input) {
+      var icon = document.getElementById('usernameIcon');
+      var msg = document.getElementById('usernameMessage');
+      var value = input.value.trim();
+
+      if (value === '') {
+        input.classList.remove('valid', 'invalid');
+        icon.classList.remove('show');
+        icon.textContent = '';
+        msg.textContent = '';
+        msg.className = 'validation-message';
+        return;
+      }
+
+      if (value.length >= 3) {
+        input.classList.remove('invalid');
+        input.classList.add('valid');
+        icon.textContent = '\u2714';
+        icon.style.color = '#0f9d58';
+        icon.classList.add('show');
+        msg.textContent = '\u4F7F\u7528\u53EF\u80FD\u306A\u30E6\u30FC\u30B6\u30FC\u540D\u3067\u3059';
+        msg.className = 'validation-message success';
+      } else {
+        input.classList.remove('valid');
+        input.classList.add('invalid');
+        icon.textContent = '\u2718';
+        icon.style.color = '#db4437';
+        icon.classList.add('show');
+        msg.textContent = '\u30E6\u30FC\u30B6\u30FC\u540D\u306F3\u6587\u5B57\u4EE5\u4E0A\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044';
+        msg.className = 'validation-message error';
+      }
+    }
+
+    function validatePassword(input) {
+      var icon = document.getElementById('passwordIcon');
+      var msg = document.getElementById('passwordMessage');
+      var value = input.value;
+
+      if (value === '') {
+        input.classList.remove('valid', 'invalid');
+        icon.classList.remove('show');
+        icon.textContent = '';
+        msg.textContent = '';
+        msg.className = 'validation-message';
+        return;
+      }
+
+      var hasLetter = /[a-zA-Z]/.test(value);
+      var hasNumber = /[0-9]/.test(value);
+      var isLongEnough = value.length >= 8;
+
+      if (isLongEnough && hasLetter && hasNumber) {
+        input.classList.remove('invalid');
+        input.classList.add('valid');
+        icon.textContent = '\u2714';
+        icon.style.color = '#0f9d58';
+        icon.classList.add('show');
+        msg.textContent = '\u5F37\u3044\u30D1\u30B9\u30EF\u30FC\u30C9\u3067\u3059';
+        msg.className = 'validation-message success';
+      } else {
+        input.classList.remove('valid');
+        input.classList.add('invalid');
+        icon.textContent = '\u2718';
+        icon.style.color = '#db4437';
+        icon.classList.add('show');
+
+        var issues = [];
+        if (!isLongEnough) issues.push('8\u6587\u5B57\u4EE5\u4E0A');
+        if (!hasLetter) issues.push('\u82F1\u5B57\u3092\u542B\u3080');
+        if (!hasNumber) issues.push('\u6570\u5B57\u3092\u542B\u3080');
+        msg.textContent = '\u5FC5\u8981: ' + issues.join('\u3001');
+        msg.className = 'validation-message error';
+      }
+    }
+
+    // ========== Confirmation Dialog ==========
+    var pendingDeleteItem = null;
+
+    function openConfirmDialog(btn) {
+      var item = btn.closest('.deletable-item');
+      var name = item.getAttribute('data-name');
+      pendingDeleteItem = item;
+
+      document.getElementById('confirmItemName').textContent = name;
+      document.getElementById('confirmOverlay').classList.add('active');
+    }
+
+    function closeConfirmDialog() {
+      document.getElementById('confirmOverlay').classList.remove('active');
+      pendingDeleteItem = null;
+    }
+
+    function confirmDelete() {
+      if (pendingDeleteItem) {
+        var name = pendingDeleteItem.getAttribute('data-name');
+        pendingDeleteItem.style.transition = 'opacity 0.3s, transform 0.3s';
+        pendingDeleteItem.style.opacity = '0';
+        pendingDeleteItem.style.transform = 'translateX(-20px)';
+
+        var itemToRemove = pendingDeleteItem;
+        setTimeout(function() {
+          itemToRemove.remove();
+
+          // Check if list is empty
+          var list = document.getElementById('deletableList');
+          if (list.children.length === 0) {
+            list.innerHTML = '<li style="text-align:center;padding:20px;color:#888;font-size:14px;">全てのアイテムが削除されました</li>';
+          }
+        }, 300);
+
+        showSnackbar('delete');
+      }
+      closeConfirmDialog();
+    }
+
+    // ESCキーで確認ダイアログを閉じる
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeConfirmDialog();
+      }
+    });
+
+    // ========== Sidebar Active State ==========
+    function updateActiveLink() {
+      var sections = document.querySelectorAll('.demo-section');
+      var links = document.querySelectorAll('.legend-item');
+
+      var current = '';
+      sections.forEach(function(section) {
+        var rect = section.getBoundingClientRect();
+        if (rect.top <= 150) {
+          current = section.id;
+        }
+      });
+
+      links.forEach(function(link) {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    var contentArea = document.querySelector('.content-area');
+    if (contentArea) {
+      contentArea.addEventListener('scroll', updateActiveLink);
+    }
+    window.addEventListener('scroll', updateActiveLink);
+
+    // ========== Dark Mode ==========
+    var darkModeBtn = document.getElementById('darkModeToggle');
+
+    darkModeBtn.addEventListener('click', function() {
+      var isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('darkMode', isDark ? 'on' : 'off');
+      darkModeBtn.textContent = isDark ? '\u2600\uFE0F' : '\uD83C\uDF19';
+    });
+
+    // Restore dark mode from localStorage
+    if (localStorage.getItem('darkMode') === 'on') {
+      document.body.classList.add('dark-mode');
+      darkModeBtn.textContent = '\u2600\uFE0F';
+    }
+
+    // ========== Init ==========
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('progressValue').textContent = '0';
+    });
+  </script>
+
+</body>
+</html>

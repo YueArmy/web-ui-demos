@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UI学習セット - 目次</title>
+  <title>UI百科事典 - UIパーツを視覚的に学ぶ</title>
   <style>
     * {
       box-sizing: border-box;
@@ -24,11 +24,10 @@
     }
 
     .container {
-      max-width: 900px;
+      max-width: 1100px;
       width: 100%;
     }
 
-    /* ヘッダー */
     .header {
       text-align: center;
       margin-bottom: 50px;
@@ -48,26 +47,46 @@
       font-size: 1.1rem;
     }
 
-    /* カードグリッド */
+    .header .stats {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    .header .stat {
+      color: #667eea;
+      font-size: 0.9rem;
+    }
+
+    .header .stat strong {
+      font-size: 1.3rem;
+    }
+
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 24px;
       margin-bottom: 40px;
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 900px) {
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
       .card-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    /* リンクカード */
     .link-card {
       background: rgba(255,255,255,0.05);
       border: 1px solid rgba(255,255,255,0.1);
       border-radius: 16px;
-      padding: 32px;
+      padding: 28px;
       text-decoration: none;
       color: inherit;
       transition: all 0.3s ease;
@@ -92,52 +111,56 @@
       box-shadow: 0 12px 40px rgba(0,0,0,0.3);
     }
 
-    .link-card.anatomy {
-      --accent-start: #667eea;
-      --accent-end: #764ba2;
-    }
-
-    .link-card.components {
-      --accent-start: #f093fb;
-      --accent-end: #f5576c;
-    }
+    .link-card.anatomy    { --accent-start: #667eea; --accent-end: #764ba2; }
+    .link-card.navigation { --accent-start: #667eea; --accent-end: #764ba2; }
+    .link-card.overlays   { --accent-start: #f093fb; --accent-end: #f5576c; }
+    .link-card.feedback   { --accent-start: #4caf50; --accent-end: #2196f3; }
+    .link-card.data       { --accent-start: #00bcd4; --accent-end: #009688; }
+    .link-card.forms      { --accent-start: #ff9800; --accent-end: #f44336; }
 
     .card-icon {
-      font-size: 3rem;
-      margin-bottom: 16px;
+      font-size: 2.5rem;
+      margin-bottom: 12px;
     }
 
     .card-title {
-      font-size: 1.4rem;
-      margin-bottom: 12px;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
       font-weight: 600;
     }
 
     .card-desc {
       color: #999;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       line-height: 1.6;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-count {
+      color: #667eea;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 12px;
     }
 
     .card-features {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     .feature-tag {
       background: rgba(255,255,255,0.1);
-      padding: 6px 12px;
+      padding: 4px 10px;
       border-radius: 20px;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: #bbb;
     }
 
     .card-arrow {
       position: absolute;
-      bottom: 24px;
-      right: 24px;
+      bottom: 20px;
+      right: 20px;
       font-size: 1.5rem;
       opacity: 0.5;
       transition: all 0.3s;
@@ -148,7 +171,6 @@
       transform: translateX(4px);
     }
 
-    /* 使い方セクション */
     .usage-section {
       background: rgba(255,255,255,0.03);
       border-radius: 12px;
@@ -196,72 +218,124 @@
       line-height: 1.5;
     }
 
-    /* フッター */
     .footer {
       text-align: center;
       color: #555;
       font-size: 0.85rem;
-    }
-
-    .footer a {
-      color: #667eea;
-      text-decoration: none;
-    }
-
-    .footer a:hover {
-      text-decoration: underline;
     }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- ヘッダー -->
     <div class="header">
-      <h1>UI学習セット</h1>
+      <h1>UI百科事典</h1>
       <p>Webページの構造とUIパーツを視覚的に学ぶ</p>
+      <div class="stats">
+        <div class="stat"><strong>50+</strong> コンポーネント</div>
+        <div class="stat"><strong>6</strong> カテゴリ</div>
+        <div class="stat"><strong>100%</strong> インタラクティブ</div>
+      </div>
     </div>
 
-    <!-- カードグリッド -->
     <div class="card-grid">
       <!-- ページ構造マップ -->
       <a href="ui-anatomy-guide.html" class="link-card anatomy">
         <div class="card-icon">🗺️</div>
         <div class="card-title">ページ構造マップ</div>
         <div class="card-desc">
-          Webページ全体の構造を学ぶ。Header、Sidebar、Main、Footerなど、ページを構成する大きな要素の役割と配置を理解する。
+          Header、Sidebar、Main、Footerなど、ページを構成する大きな要素の役割と配置を理解する。
         </div>
         <div class="card-features">
           <span class="feature-tag">Header</span>
           <span class="feature-tag">Navbar</span>
           <span class="feature-tag">Sidebar</span>
-          <span class="feature-tag">Main</span>
-          <span class="feature-tag">Card</span>
           <span class="feature-tag">Footer</span>
         </div>
         <span class="card-arrow">→</span>
       </a>
 
-      <!-- UIパーツ集 -->
-      <a href="ui-components-demo.html" class="link-card components">
-        <div class="card-icon">🧩</div>
-        <div class="card-title">UIパーツ集</div>
+      <!-- ナビゲーション -->
+      <a href="ui-navigation.html" class="link-card navigation">
+        <div class="card-icon">🧭</div>
+        <div class="card-title">ナビゲーション</div>
+        <div class="card-count">6 コンポーネント</div>
         <div class="card-desc">
-          個別のUIコンポーネントを学ぶ。Modal、Drawer、Toast、Formなど、インタラクティブな要素の動作と使いどころを理解する。
+          Breadcrumb、Pagination、Bottom Navなど、ユーザーをサイト内で案内するUI。
+        </div>
+        <div class="card-features">
+          <span class="feature-tag">Breadcrumb</span>
+          <span class="feature-tag">Pagination</span>
+          <span class="feature-tag">Stepper</span>
+        </div>
+        <span class="card-arrow">→</span>
+      </a>
+
+      <!-- オーバーレイ -->
+      <a href="ui-overlays.html" class="link-card overlays">
+        <div class="card-icon">📦</div>
+        <div class="card-title">オーバーレイ</div>
+        <div class="card-count">8 コンポーネント</div>
+        <div class="card-desc">
+          Modal、Drawer、Tooltipなど、画面上に重ねて表示されるUI。
         </div>
         <div class="card-features">
           <span class="feature-tag">Modal</span>
           <span class="feature-tag">Drawer</span>
+          <span class="feature-tag">Popover</span>
+        </div>
+        <span class="card-arrow">→</span>
+      </a>
+
+      <!-- フィードバック -->
+      <a href="ui-feedback.html" class="link-card feedback">
+        <div class="card-icon">🔔</div>
+        <div class="card-title">フィードバック</div>
+        <div class="card-count">8 コンポーネント</div>
+        <div class="card-desc">
+          Toast、Alert、Progress Barなど、ユーザーに状態を伝えるUI。
+        </div>
+        <div class="card-features">
           <span class="feature-tag">Toast</span>
+          <span class="feature-tag">Alert</span>
+          <span class="feature-tag">Skeleton</span>
+        </div>
+        <span class="card-arrow">→</span>
+      </a>
+
+      <!-- データ表示 -->
+      <a href="ui-data-display.html" class="link-card data">
+        <div class="card-icon">📊</div>
+        <div class="card-title">データ表示</div>
+        <div class="card-count">13 コンポーネント</div>
+        <div class="card-desc">
+          Tabs、Accordion、Table、Cardなど、情報を整理・表示するUI。
+        </div>
+        <div class="card-features">
           <span class="feature-tag">Tabs</span>
+          <span class="feature-tag">Table</span>
+          <span class="feature-tag">Timeline</span>
+        </div>
+        <span class="card-arrow">→</span>
+      </a>
+
+      <!-- フォーム入力 -->
+      <a href="ui-forms.html" class="link-card forms">
+        <div class="card-icon">📝</div>
+        <div class="card-title">フォーム入力</div>
+        <div class="card-count">11 コンポーネント</div>
+        <div class="card-desc">
+          Form、Toggle、Select、Date Pickerなど、ユーザーからデータを受け取るUI。
+        </div>
+        <div class="card-features">
           <span class="feature-tag">Form</span>
-          <span class="feature-tag">他10種+</span>
+          <span class="feature-tag">Select</span>
+          <span class="feature-tag">Date Picker</span>
         </div>
         <span class="card-arrow">→</span>
       </a>
     </div>
 
-    <!-- 使い方 -->
     <div class="usage-section">
       <h2>使い方</h2>
       <div class="usage-steps">
@@ -271,7 +345,7 @@
         </div>
         <div class="usage-step">
           <div class="step-number">2</div>
-          <div class="step-text">「UIパーツ集」で<br>個別の部品を学ぶ</div>
+          <div class="step-text">カテゴリ別ページで<br>個別の部品を学ぶ</div>
         </div>
         <div class="usage-step">
           <div class="step-number">3</div>
@@ -280,9 +354,8 @@
       </div>
     </div>
 
-    <!-- フッター -->
     <div class="footer">
-      <p>ローカルで動作 • インターネット不要 • ファイルを共有するだけでOK</p>
+      <p>ローカルで動作 · インターネット不要 · ファイルを共有するだけでOK</p>
     </div>
   </div>
 

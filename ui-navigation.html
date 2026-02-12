@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ナビゲーション - UI百科事典</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <style>
+    :root {
+      --accent-start: #667eea;
+      --accent-end: #764ba2;
+    }
+
+    /* ========== Dark Mode Toggle ========== */
+    .dark-mode-toggle {
+      position: fixed;
+      top: 60px;
+      right: 16px;
+      z-index: 900;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s;
+    }
+    .dark-mode-toggle:hover {
+      background: rgba(0,0,0,0.7);
+    }
+
+    /* ========== Breadcrumb Demo ========== */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      list-style: none;
+      padding: 12px 16px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb li {
+      display: flex;
+      align-items: center;
+    }
+    .breadcrumb li + li::before {
+      content: "›";
+      margin: 0 10px;
+      color: #999;
+      font-size: 16px;
+    }
+    .breadcrumb a {
+      color: #1a73e8;
+      text-decoration: none;
+    }
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+    .breadcrumb .current {
+      color: #666;
+      font-weight: 500;
+    }
+
+    .breadcrumb-icon {
+      padding: 10px 16px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .breadcrumb-icon li + li::before {
+      content: "/";
+      margin: 0 8px;
+      color: #ccc;
+    }
+    .breadcrumb-icon a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .breadcrumb-icon .bc-icon {
+      font-size: 16px;
+    }
+
+    .breadcrumb-dropdown {
+      position: relative;
+    }
+    .breadcrumb-dropdown .bc-dd-btn {
+      background: none;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #1a73e8;
+      margin: 0;
+    }
+    .breadcrumb-dropdown .bc-dd-btn:hover {
+      background: #e8f0fe;
+    }
+    .breadcrumb-dropdown .bc-dd-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      min-width: 160px;
+      z-index: 50;
+      margin-top: 4px;
+    }
+    .breadcrumb-dropdown .bc-dd-menu.show {
+      display: block;
+    }
+    .breadcrumb-dropdown .bc-dd-item {
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #333;
+    }
+    .breadcrumb-dropdown .bc-dd-item:hover {
+      background: #f5f5f5;
+    }
+
+    /* ========== Pagination Demo ========== */
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .pagination .page-btn {
+      min-width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #333;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.15s;
+      padding: 0 8px;
+      margin: 0;
+    }
+    .pagination .page-btn:hover:not(.active):not(.disabled) {
+      background: #e8f0fe;
+      border-color: #1a73e8;
+      color: #1a73e8;
+    }
+    .pagination .page-btn.active {
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+      color: #fff;
+      border-color: transparent;
+    }
+    .pagination .page-btn.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .pagination .page-ellipsis {
+      padding: 0 6px;
+      color: #999;
+      user-select: none;
+    }
+    .pagination-info {
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+      margin-top: 12px;
+    }
+
+    /* ========== Bottom Navigation Demo ========== */
+    .phone-frame {
+      width: 360px;
+      height: 640px;
+      border: 3px solid #333;
+      border-radius: 32px;
+      overflow: hidden;
+      background: #f9f9f9;
+      position: relative;
+      margin: 0 auto;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+    .phone-status-bar {
+      height: 44px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 1px solid #eee;
+    }
+    .phone-content {
+      height: calc(100% - 44px - 64px);
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .phone-content .content-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .phone-content .content-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+    .phone-content .content-desc {
+      font-size: 13px;
+      color: #888;
+    }
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: #fff;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+    }
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 12px;
+      transition: all 0.15s;
+      position: relative;
+      background: none;
+      border: none;
+      color: #999;
+      font-size: 10px;
+      margin: 0;
+    }
+    .bottom-nav-item .nav-icon {
+      font-size: 22px;
+      transition: transform 0.15s;
+    }
+    .bottom-nav-item.active {
+      color: #667eea;
+    }
+    .bottom-nav-item.active .nav-icon {
+      transform: scale(1.1);
+    }
+    .bottom-nav-item .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: 8px;
+      background: #e53935;
+      color: #fff;
+      font-size: 9px;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    /* ========== Stepper Demo ========== */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+    .stepper-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stepper-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      border: 2px solid #ddd;
+      background: #fff;
+      color: #999;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+    .stepper-step.active .stepper-number {
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(102,126,234,0.4);
+    }
+    .stepper-step.completed .stepper-number {
+      background: #4caf50;
+      color: #fff;
+      border-color: transparent;
+    }
+    .stepper-label {
+      font-size: 13px;
+      color: #999;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    .stepper-step.active .stepper-label {
+      color: #333;
+      font-weight: 600;
+    }
+    .stepper-step.completed .stepper-label {
+      color: #4caf50;
+    }
+    .stepper-line {
+      width: 60px;
+      height: 2px;
+      background: #ddd;
+      margin: 0 8px;
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+    .stepper-line.completed {
+      background: #4caf50;
+    }
+
+    .wizard-form {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .wizard-panel {
+      display: none;
+    }
+    .wizard-panel.active {
+      display: block;
+    }
+    .wizard-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 24px;
+      gap: 12px;
+    }
+    .wizard-actions button {
+      padding: 10px 28px;
+    }
+    .wizard-summary {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .wizard-summary dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 16px;
+      font-size: 14px;
+    }
+    .wizard-summary dt {
+      color: #888;
+      font-weight: 500;
+    }
+    .wizard-summary dd {
+      color: #333;
+      margin: 0;
+    }
+
+    /* ========== Mega Menu Demo ========== */
+    .mega-menu-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .mega-menu-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: #2c3e50;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      margin: 0;
+      transition: background 0.2s;
+    }
+    .mega-menu-trigger:hover {
+      background: #34495e;
+    }
+    .mega-menu-trigger .trigger-arrow {
+      transition: transform 0.2s;
+      font-size: 12px;
+    }
+    .mega-menu-trigger.open .trigger-arrow {
+      transform: rotate(180deg);
+    }
+    .mega-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      min-width: 720px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      z-index: 100;
+      padding: 24px;
+    }
+    .mega-menu.show {
+      display: block;
+      animation: megaSlide 0.2s ease;
+    }
+    @keyframes megaSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .mega-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .mega-menu-col h4 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #667eea;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    .mega-menu-col ul {
+      list-style: none;
+    }
+    .mega-menu-col li {
+      padding: 6px 0;
+    }
+    .mega-menu-col a {
+      color: #555;
+      text-decoration: none;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.15s;
+    }
+    .mega-menu-col a:hover {
+      color: #667eea;
+    }
+    .mega-menu-col a .mm-icon {
+      font-size: 16px;
+    }
+    .mega-menu-promo {
+      margin-top: 16px;
+      padding: 16px;
+      background: linear-gradient(135deg, #667eea15, #764ba215);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .mega-menu-promo p {
+      font-size: 13px;
+      color: #555;
+    }
+    .mega-menu-promo strong {
+      color: #667eea;
+    }
+    .mega-menu-promo button {
+      white-space: nowrap;
+      padding: 8px 16px;
+      font-size: 13px;
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+      margin: 0;
+    }
+    .mega-menu-promo button:hover {
+      opacity: 0.9;
+    }
+
+    /* ========== Command Palette Demo ========== */
+    .cmd-palette-trigger {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #999;
+      min-width: 320px;
+      margin: 0;
+      transition: all 0.2s;
+    }
+    .cmd-palette-trigger:hover {
+      border-color: #667eea;
+      box-shadow: 0 2px 8px rgba(102,126,234,0.15);
+    }
+    .cmd-palette-trigger .trigger-text {
+      flex: 1;
+      text-align: left;
+    }
+    .cmd-palette-trigger kbd {
+      background: #f1f3f4;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: inherit;
+      color: #666;
+      border: 1px solid #ddd;
+    }
+    .cmd-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      justify-content: center;
+      padding-top: 15vh;
+    }
+    .cmd-overlay.show {
+      display: flex;
+    }
+    .cmd-palette {
+      width: 560px;
+      max-height: 420px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: cmdSlide 0.15s ease;
+    }
+    @keyframes cmdSlide {
+      from { opacity: 0; transform: translateY(-16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cmd-search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid #eee;
+    }
+    .cmd-search .search-icon {
+      font-size: 18px;
+      color: #999;
+    }
+    .cmd-search input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      color: #333;
+      background: transparent;
+    }
+    .cmd-search input::placeholder {
+      color: #bbb;
+    }
+    .cmd-search kbd {
+      background: #f1f3f4;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: inherit;
+      color: #888;
+      border: 1px solid #ddd;
+    }
+    .cmd-results {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .cmd-group-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #999;
+      padding: 8px 12px 4px;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .cmd-item:hover,
+    .cmd-item.selected {
+      background: #f0f4ff;
+    }
+    .cmd-item .cmd-icon {
+      font-size: 18px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f5;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .cmd-item.selected .cmd-icon {
+      background: #e3eaff;
+    }
+    .cmd-item-text {
+      flex: 1;
+    }
+    .cmd-item-text .cmd-title {
+      font-size: 14px;
+      color: #333;
+    }
+    .cmd-item-text .cmd-subtitle {
+      font-size: 12px;
+      color: #999;
+    }
+    .cmd-item .cmd-shortcut {
+      display: flex;
+      gap: 4px;
+    }
+    .cmd-item .cmd-shortcut kbd {
+      background: #f1f3f4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-family: inherit;
+      color: #888;
+      border: 1px solid #ddd;
+    }
+    .cmd-footer {
+      padding: 10px 16px;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: #999;
+    }
+    .cmd-footer span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .cmd-footer kbd {
+      background: #f1f3f4;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-family: inherit;
+      color: #888;
+      border: 1px solid #ddd;
+    }
+    .cmd-no-results {
+      padding: 32px 16px;
+      text-align: center;
+      color: #999;
+      font-size: 14px;
+    }
+
+    /* ========== Dark Mode Overrides ========== */
+    body.dark-mode .breadcrumb {
+      background: var(--bg-dark);
+    }
+    body.dark-mode .breadcrumb a { color: #64b5f6; }
+    body.dark-mode .breadcrumb .current { color: #ccc; }
+
+    body.dark-mode .breadcrumb-icon {
+      background: var(--bg-darker);
+      border-color: #444;
+    }
+
+    body.dark-mode .breadcrumb-dropdown .bc-dd-btn {
+      border-color: #555;
+      color: #64b5f6;
+    }
+    body.dark-mode .breadcrumb-dropdown .bc-dd-btn:hover {
+      background: rgba(100,181,246,0.1);
+    }
+    body.dark-mode .breadcrumb-dropdown .bc-dd-menu {
+      background: var(--bg-darker);
+      border-color: #444;
+    }
+    body.dark-mode .breadcrumb-dropdown .bc-dd-item {
+      color: #ccc;
+    }
+    body.dark-mode .breadcrumb-dropdown .bc-dd-item:hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    body.dark-mode .pagination .page-btn {
+      background: var(--bg-darker);
+      border-color: #444;
+      color: #ccc;
+    }
+    body.dark-mode .pagination .page-btn:hover:not(.active):not(.disabled) {
+      background: rgba(100,181,246,0.1);
+      border-color: #64b5f6;
+      color: #64b5f6;
+    }
+
+    body.dark-mode .phone-frame {
+      border-color: #555;
+    }
+    body.dark-mode .phone-status-bar {
+      background: var(--bg-darker);
+      color: #eee;
+      border-bottom-color: #444;
+    }
+    body.dark-mode .phone-content {
+      background: var(--bg-dark);
+    }
+    body.dark-mode .phone-content .content-title { color: #eee; }
+    body.dark-mode .phone-content .content-desc { color: #aaa; }
+    body.dark-mode .bottom-nav {
+      background: var(--bg-darker);
+      border-top-color: #444;
+    }
+    body.dark-mode .bottom-nav-item { color: #888; }
+    body.dark-mode .bottom-nav-item.active { color: #64b5f6; }
+
+    body.dark-mode .stepper-number {
+      background: var(--bg-darker);
+      border-color: #555;
+      color: #888;
+    }
+    body.dark-mode .stepper-step.active .stepper-label { color: #eee; }
+    body.dark-mode .stepper-line { background: #444; }
+
+    body.dark-mode .wizard-summary {
+      background: var(--bg-dark);
+    }
+    body.dark-mode .wizard-summary dt { color: #aaa; }
+    body.dark-mode .wizard-summary dd { color: #eee; }
+
+    body.dark-mode .mega-menu-trigger {
+      background: var(--bg-darker);
+      border: 1px solid #444;
+    }
+    body.dark-mode .mega-menu-trigger:hover {
+      background: #1a2a4a;
+    }
+    body.dark-mode .mega-menu {
+      background: var(--bg-darker);
+      border-color: #444;
+    }
+    body.dark-mode .mega-menu-col h4 {
+      color: #64b5f6;
+      border-bottom-color: #333;
+    }
+    body.dark-mode .mega-menu-col a { color: #ccc; }
+    body.dark-mode .mega-menu-col a:hover { color: #64b5f6; }
+    body.dark-mode .mega-menu-promo {
+      background: rgba(102,126,234,0.1);
+    }
+    body.dark-mode .mega-menu-promo p { color: #ccc; }
+
+    body.dark-mode .cmd-palette-trigger {
+      background: var(--bg-darker);
+      border-color: #444;
+      color: #888;
+    }
+    body.dark-mode .cmd-palette-trigger:hover {
+      border-color: #64b5f6;
+    }
+    body.dark-mode .cmd-palette-trigger kbd {
+      background: var(--bg-dark);
+      border-color: #555;
+      color: #aaa;
+    }
+    body.dark-mode .cmd-palette {
+      background: var(--bg-darker);
+    }
+    body.dark-mode .cmd-search {
+      border-bottom-color: #333;
+    }
+    body.dark-mode .cmd-search input {
+      color: #eee;
+    }
+    body.dark-mode .cmd-search input::placeholder { color: #666; }
+    body.dark-mode .cmd-search kbd {
+      background: var(--bg-dark);
+      border-color: #555;
+      color: #aaa;
+    }
+    body.dark-mode .cmd-item:hover,
+    body.dark-mode .cmd-item.selected {
+      background: rgba(100,181,246,0.1);
+    }
+    body.dark-mode .cmd-item .cmd-icon {
+      background: var(--bg-dark);
+    }
+    body.dark-mode .cmd-item.selected .cmd-icon {
+      background: rgba(100,181,246,0.15);
+    }
+    body.dark-mode .cmd-item-text .cmd-title { color: #eee; }
+    body.dark-mode .cmd-item-text .cmd-subtitle { color: #888; }
+    body.dark-mode .cmd-item .cmd-shortcut kbd {
+      background: var(--bg-dark);
+      border-color: #555;
+      color: #aaa;
+    }
+    body.dark-mode .cmd-footer {
+      border-top-color: #333;
+    }
+    body.dark-mode .cmd-footer kbd {
+      background: var(--bg-dark);
+      border-color: #555;
+      color: #aaa;
+    }
+    body.dark-mode .cmd-no-results { color: #888; }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 900px) {
+      .mega-menu {
+        min-width: unset;
+        width: 100%;
+      }
+      .mega-menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .phone-frame {
+        width: 100%;
+        max-width: 360px;
+      }
+      .cmd-palette {
+        width: 95%;
+      }
+      .cmd-palette-trigger {
+        min-width: unset;
+        width: 100%;
+      }
+      .stepper {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .stepper-line {
+        width: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ダークモードトグル -->
+  <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()">🌙 ダークモード</button>
+
+  <!-- サイトナビゲーション -->
+  <nav class="site-nav">
+    <div class="site-nav-brand">
+      <a href="index.html">🏠 ホーム</a>
+      <span class="site-nav-title">/ ナビゲーション</span>
+    </div>
+    <div class="site-nav-links">
+      <a href="ui-anatomy-guide.html">🗺️ 構造</a>
+      <a href="ui-navigation.html" class="active">🧭 ナビ</a>
+      <a href="ui-overlays.html">📦 オーバーレイ</a>
+      <a href="ui-feedback.html">🔔 フィードバック</a>
+      <a href="ui-data-display.html">📊 データ</a>
+      <a href="ui-forms.html">📝 フォーム</a>
+    </div>
+  </nav>
+
+  <div class="main-layout">
+    <!-- 左サイドバー -->
+    <div class="legend-panel">
+      <h2>ナビゲーション UIパーツ</h2>
+
+      <div class="legend-category">
+        <div class="legend-category-title">Tier 1 - 基本</div>
+
+        <a href="#breadcrumb" class="legend-item">
+          <div class="legend-color" style="background:#667eea">🔗</div>
+          <div class="legend-text">
+            <h3>Breadcrumb</h3>
+            <p>階層パスを示すパンくずリスト</p>
+          </div>
+        </a>
+
+        <a href="#pagination" class="legend-item">
+          <div class="legend-color" style="background:#7c4dff">📄</div>
+          <div class="legend-text">
+            <h3>Pagination</h3>
+            <p>ページ分割＋ページ間移動</p>
+          </div>
+        </a>
+
+        <a href="#bottom-nav" class="legend-item">
+          <div class="legend-color" style="background:#448aff">📱</div>
+          <div class="legend-text">
+            <h3>Bottom Navigation</h3>
+            <p>モバイルの画面下部ナビバー</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="legend-category">
+        <div class="legend-category-title">Tier 2 - 応用</div>
+
+        <a href="#stepper" class="legend-item">
+          <div class="legend-color" style="background:#00bfa5">🔢</div>
+          <div class="legend-text">
+            <h3>Stepper / Wizard</h3>
+            <p>マルチステップの進捗表示</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="legend-category">
+        <div class="legend-category-title">Tier 3 - 上級</div>
+
+        <a href="#mega-menu" class="legend-item">
+          <div class="legend-color" style="background:#ff6d00">📋</div>
+          <div class="legend-text">
+            <h3>Mega Menu</h3>
+            <p>カラム構成の大型ドロップダウン</p>
+          </div>
+        </a>
+
+        <a href="#command-palette" class="legend-item">
+          <div class="legend-color" style="background:#d500f9">⌨️</div>
+          <div class="legend-text">
+            <h3>Command Palette</h3>
+            <p>Cmd+K で開く検索・コマンドUI</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- 右コンテンツエリア -->
+    <div class="content-area">
+
+      <!-- ========== 1. Breadcrumb ========== -->
+      <div class="demo-section" id="breadcrumb">
+        <h2>Breadcrumb（パンくずリスト）</h2>
+        <div class="desc">
+          現在のページがサイト階層のどこにあるかを示すナビゲーション。各階層がクリック可能なリンク。SEOにも有効。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> Amazon「ホーム > 本 > コンピュータ・IT > プログラミング」、Google検索結果のURL下に表示されるパス、管理画面の階層表示
+        </div>
+        <div class="ai-prompt">「ページ上部にパンくずリストを追加して。ホーム > カテゴリ > 現在ページの3階層」</div>
+        <div class="demo-area">
+          <p style="font-size:13px;color:#888;margin-bottom:12px;font-weight:500">パターン1: シンプル</p>
+          <ul class="breadcrumb" id="breadcrumb-simple">
+            <li><a href="#">ホーム</a></li>
+            <li><a href="#">ファッション</a></li>
+            <li><a href="#">メンズ</a></li>
+            <li><span class="current">ジャケット</span></li>
+          </ul>
+
+          <p style="font-size:13px;color:#888;margin:20px 0 12px;font-weight:500">パターン2: アイコン付き</p>
+          <ul class="breadcrumb breadcrumb-icon">
+            <li><a href="#"><span class="bc-icon">🏠</span> ホーム</a></li>
+            <li><a href="#"><span class="bc-icon">📁</span> プロジェクト</a></li>
+            <li><a href="#"><span class="bc-icon">📄</span> デザインシステム</a></li>
+          </ul>
+
+          <p style="font-size:13px;color:#888;margin:20px 0 12px;font-weight:500">パターン3: 省略ドロップダウン</p>
+          <ul class="breadcrumb" id="breadcrumb-dropdown">
+            <li><a href="#">ホーム</a></li>
+            <li>
+              <span class="breadcrumb-dropdown">
+                <button class="bc-dd-btn" onclick="toggleBcDropdown(event)">...</button>
+                <div class="bc-dd-menu" id="bcDropdownMenu">
+                  <div class="bc-dd-item">カテゴリ一覧</div>
+                  <div class="bc-dd-item">家電</div>
+                  <div class="bc-dd-item">スマートフォン</div>
+                </div>
+              </span>
+            </li>
+            <li><a href="#">iPhone</a></li>
+            <li><span class="current">iPhone 16 Pro</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ========== 2. Pagination ========== -->
+      <div class="demo-section" id="pagination">
+        <h2>Pagination（ページネーション）</h2>
+        <div class="desc">
+          大量のデータを複数ページに分割し、ページ間を移動するUI。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> Google検索結果の下部「1 2 3 ... 10 次へ」、ECサイトの商品一覧、管理画面のデータテーブル、ブログの記事一覧
+        </div>
+        <div class="ai-prompt">「検索結果をページネーションで10件ずつ表示。前後ボタンとページ番号付き」</div>
+        <div class="demo-area">
+          <div class="pagination" id="paginationDemo">
+            <!-- JSで生成 -->
+          </div>
+          <div class="pagination-info" id="paginationInfo">
+            <!-- JSで生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 3. Bottom Navigation ========== -->
+      <div class="demo-section" id="bottom-nav">
+        <h2>Bottom Navigation（ボトムナビゲーション）</h2>
+        <div class="desc">
+          モバイルアプリで画面下部に固定表示されるナビ。3〜5個のアイコン＋ラベル。指が届きやすい位置。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> Instagram下部（ホーム/検索/リール/ショップ/プロフィール）、Twitter下部、LINE下部（トーク/タイムライン/ウォレット/ニュース）
+        </div>
+        <div class="ai-prompt">「画面下部にボトムナビを追加。ホーム・検索・お気に入り・プロフィールの4つ。タップで切替」</div>
+        <div class="demo-area" style="display:flex;justify-content:center">
+          <div class="phone-frame" id="phoneDemo">
+            <div class="phone-status-bar">9:41</div>
+            <div class="phone-content" id="phoneContent">
+              <div class="content-icon">🏠</div>
+              <div class="content-title">ホーム</div>
+              <div class="content-desc">おすすめのコンテンツが表示されます</div>
+            </div>
+            <nav class="bottom-nav" id="bottomNav">
+              <button class="bottom-nav-item active" data-tab="home" onclick="switchBottomNav(this)">
+                <span class="nav-icon">🏠</span>
+                <span>ホーム</span>
+              </button>
+              <button class="bottom-nav-item" data-tab="search" onclick="switchBottomNav(this)">
+                <span class="nav-icon">🔍</span>
+                <span>検索</span>
+              </button>
+              <button class="bottom-nav-item" data-tab="fav" onclick="switchBottomNav(this)">
+                <span class="nav-icon">❤️</span>
+                <span>お気に入り</span>
+                <span class="nav-badge">3</span>
+              </button>
+              <button class="bottom-nav-item" data-tab="profile" onclick="switchBottomNav(this)">
+                <span class="nav-icon">👤</span>
+                <span>プロフィール</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 4. Stepper / Wizard ========== -->
+      <div class="demo-section" id="stepper">
+        <h2>Stepper / Wizard（ステッパー / ウィザード）</h2>
+        <div class="desc">
+          複数ステップの処理を順番に進めるUI。現在地と進捗がわかる。フォーム入力ウィザードに最適。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> ECサイトの購入フロー（カート→配送先→支払い→確認）、会員登録ウィザード、セットアップガイド、アンケート
+        </div>
+        <div class="ai-prompt">「3ステップの入力フォームを作って。ステップ表示付きで、次へ・戻るで移動できるように」</div>
+        <div class="demo-area">
+          <!-- ステッパーインジケーター -->
+          <div class="stepper" id="stepperIndicator">
+            <div class="stepper-step active" data-step="0">
+              <div class="stepper-number">1</div>
+              <div class="stepper-label">アカウント情報</div>
+            </div>
+            <div class="stepper-line" data-line="0"></div>
+            <div class="stepper-step" data-step="1">
+              <div class="stepper-number">2</div>
+              <div class="stepper-label">お届け先</div>
+            </div>
+            <div class="stepper-line" data-line="1"></div>
+            <div class="stepper-step" data-step="2">
+              <div class="stepper-number">3</div>
+              <div class="stepper-label">確認</div>
+            </div>
+          </div>
+
+          <!-- ウィザードフォーム -->
+          <div class="wizard-form">
+            <!-- Step 1 -->
+            <div class="wizard-panel active" id="wizardPanel0">
+              <div class="form-group">
+                <label style="color:#333">お名前</label>
+                <input type="text" class="form-control" id="wizName" placeholder="山田 太郎" value="山田 太郎">
+              </div>
+              <div class="form-group">
+                <label style="color:#333">メールアドレス</label>
+                <input type="email" class="form-control" id="wizEmail" placeholder="taro@example.com" value="taro@example.com">
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="wizard-panel" id="wizardPanel1">
+              <div class="form-group">
+                <label style="color:#333">郵便番号</label>
+                <input type="text" class="form-control" id="wizZip" placeholder="123-4567" value="100-0001">
+              </div>
+              <div class="form-group">
+                <label style="color:#333">住所</label>
+                <input type="text" class="form-control" id="wizAddress" placeholder="東京都千代田区..." value="東京都千代田区千代田1-1">
+              </div>
+              <div class="form-group">
+                <label style="color:#333">電話番号</label>
+                <input type="text" class="form-control" id="wizPhone" placeholder="090-1234-5678" value="090-1234-5678">
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="wizard-panel" id="wizardPanel2">
+              <p style="color:#333;margin-bottom:16px;font-weight:600">入力内容の確認</p>
+              <div class="wizard-summary" id="wizardSummary">
+                <dl>
+                  <dt>お名前</dt><dd id="sumName">-</dd>
+                  <dt>メール</dt><dd id="sumEmail">-</dd>
+                  <dt>郵便番号</dt><dd id="sumZip">-</dd>
+                  <dt>住所</dt><dd id="sumAddress">-</dd>
+                  <dt>電話番号</dt><dd id="sumPhone">-</dd>
+                </dl>
+              </div>
+            </div>
+
+            <!-- ナビゲーションボタン -->
+            <div class="wizard-actions">
+              <button class="secondary" id="wizPrev" onclick="wizardPrev()" style="visibility:hidden">← 戻る</button>
+              <button id="wizNext" onclick="wizardNext()">次へ →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 5. Mega Menu ========== -->
+      <div class="demo-section" id="mega-menu">
+        <h2>Mega Menu（メガメニュー）</h2>
+        <div class="desc">
+          大量のリンクをカテゴリ分けして表示する大型ドロップダウン。ECサイトのカテゴリナビに多い。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> Amazon「カテゴリ」ドロップダウン、ユニクロのカテゴリメニュー、Appleサイトの製品メニュー、大学サイトのグローバルナビ
+        </div>
+        <div class="ai-prompt">「ヘッダーのカテゴリメニューをメガメニューにして。4カラムでアイコン付きリンクを並べて」</div>
+        <div class="demo-area" style="min-height: 60px;">
+          <div class="mega-menu-wrapper" id="megaMenuWrapper">
+            <button class="mega-menu-trigger" onclick="toggleMegaMenu()">
+              <span>📂 カテゴリ</span>
+              <span class="trigger-arrow">▼</span>
+            </button>
+            <div class="mega-menu" id="megaMenu">
+              <div class="mega-menu-grid">
+                <div class="mega-menu-col">
+                  <h4>ファッション</h4>
+                  <ul>
+                    <li><a href="#"><span class="mm-icon">👔</span> メンズ</a></li>
+                    <li><a href="#"><span class="mm-icon">👗</span> レディース</a></li>
+                    <li><a href="#"><span class="mm-icon">👟</span> シューズ</a></li>
+                    <li><a href="#"><span class="mm-icon">👜</span> バッグ</a></li>
+                    <li><a href="#"><span class="mm-icon">⌚</span> アクセサリー</a></li>
+                  </ul>
+                </div>
+                <div class="mega-menu-col">
+                  <h4>家電・ガジェット</h4>
+                  <ul>
+                    <li><a href="#"><span class="mm-icon">📱</span> スマートフォン</a></li>
+                    <li><a href="#"><span class="mm-icon">💻</span> パソコン</a></li>
+                    <li><a href="#"><span class="mm-icon">🎧</span> オーディオ</a></li>
+                    <li><a href="#"><span class="mm-icon">📷</span> カメラ</a></li>
+                    <li><a href="#"><span class="mm-icon">🎮</span> ゲーム</a></li>
+                  </ul>
+                </div>
+                <div class="mega-menu-col">
+                  <h4>ホーム・暮らし</h4>
+                  <ul>
+                    <li><a href="#"><span class="mm-icon">🛋️</span> 家具</a></li>
+                    <li><a href="#"><span class="mm-icon">🍳</span> キッチン</a></li>
+                    <li><a href="#"><span class="mm-icon">🛏️</span> 寝具</a></li>
+                    <li><a href="#"><span class="mm-icon">🪴</span> ガーデニング</a></li>
+                  </ul>
+                </div>
+                <div class="mega-menu-col">
+                  <h4>食品・グルメ</h4>
+                  <ul>
+                    <li><a href="#"><span class="mm-icon">🍱</span> お取り寄せ</a></li>
+                    <li><a href="#"><span class="mm-icon">🍷</span> ドリンク</a></li>
+                    <li><a href="#"><span class="mm-icon">🍫</span> スイーツ</a></li>
+                    <li><a href="#"><span class="mm-icon">🥩</span> お肉・鮮魚</a></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="mega-menu-promo">
+                <p><strong>春のセール開催中!</strong> 全品最大50%OFF。期間限定のお得なキャンペーンをお見逃しなく。</p>
+                <button onclick="toggleMegaMenu()">セールを見る →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 6. Command Palette ========== -->
+      <div class="demo-section" id="command-palette">
+        <h2>Command Palette（コマンドパレット）</h2>
+        <div class="desc">
+          Cmd+K (Ctrl+K) で開くクイック検索・コマンド実行UI。VS Code、Notion、Figmaなどで採用。パワーユーザー向けの高速操作。
+        </div>
+        <div class="example-text">
+          <strong>具体例:</strong> VS Code「Cmd+Shift+P」、Notion「Cmd+K」、Figma「Cmd+/」、GitHub「Cmd+K」、Slack「Cmd+K」
+        </div>
+        <div class="ai-prompt">「Cmd+Kで開くコマンドパレットを実装して。検索でページ遷移・コマンド実行できるように」</div>
+        <div class="demo-area">
+          <p style="font-size:13px;color:#888;margin-bottom:12px">ボタンクリック、または <kbd style="background:#f1f3f4;padding:2px 6px;border-radius:4px;font-size:12px;border:1px solid #ddd">Cmd+K</kbd> / <kbd style="background:#f1f3f4;padding:2px 6px;border-radius:4px;font-size:12px;border:1px solid #ddd">Ctrl+K</kbd> で開く</p>
+          <button class="cmd-palette-trigger" onclick="openCmdPalette()">
+            <span>🔍</span>
+            <span class="trigger-text">検索またはコマンドを入力...</span>
+            <kbd>⌘K</kbd>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Command Palette Overlay -->
+  <div class="cmd-overlay" id="cmdOverlay" onclick="closeCmdPalette(event)">
+    <div class="cmd-palette" onclick="event.stopPropagation()">
+      <div class="cmd-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="cmdInput" placeholder="検索またはコマンドを入力..." oninput="filterCmdResults()" onkeydown="handleCmdKeyboard(event)">
+        <kbd>esc</kbd>
+      </div>
+      <div class="cmd-results" id="cmdResults">
+        <!-- JSで生成 -->
+      </div>
+      <div class="cmd-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 移動</span>
+        <span><kbd>↵</kbd> 実行</span>
+        <span><kbd>esc</kbd> 閉じる</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================
+    // Dark Mode
+    // ========================================
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('darkMode', isDark ? 'on' : 'off');
+      updateDarkModeButton();
+    }
+
+    function updateDarkModeButton() {
+      const btn = document.getElementById('darkModeToggle');
+      if (document.body.classList.contains('dark-mode')) {
+        btn.textContent = '☀️ ライトモード';
+      } else {
+        btn.textContent = '🌙 ダークモード';
+      }
+    }
+
+    // ページ読み込み時にダークモード設定を復元
+    if (localStorage.getItem('darkMode') === 'on') {
+      document.body.classList.add('dark-mode');
+    }
+    updateDarkModeButton();
+
+    // ========================================
+    // Sidebar active link tracking
+    // ========================================
+    function updateActiveLink() {
+      const sections = document.querySelectorAll('.demo-section');
+      const links = document.querySelectorAll('.legend-item');
+      let current = '';
+
+      sections.forEach(function(section) {
+        var rect = section.getBoundingClientRect();
+        if (rect.top <= 150) {
+          current = section.id;
+        }
+      });
+
+      links.forEach(function(link) {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    var contentArea = document.querySelector('.content-area');
+    if (contentArea) {
+      contentArea.addEventListener('scroll', updateActiveLink);
+    }
+    window.addEventListener('scroll', updateActiveLink);
+
+    // ========================================
+    // 1. Breadcrumb
+    // ========================================
+    function toggleBcDropdown(e) {
+      e.stopPropagation();
+      var menu = document.getElementById('bcDropdownMenu');
+      menu.classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.breadcrumb-dropdown')) {
+        var menu = document.getElementById('bcDropdownMenu');
+        if (menu) menu.classList.remove('show');
+      }
+    });
+
+    // ========================================
+    // 2. Pagination
+    // ========================================
+    var paginationState = {
+      currentPage: 1,
+      totalPages: 20,
+      itemsPerPage: 10,
+      totalItems: 200
+    };
+
+    function renderPagination() {
+      var container = document.getElementById('paginationDemo');
+      var info = document.getElementById('paginationInfo');
+      var cur = paginationState.currentPage;
+      var total = paginationState.totalPages;
+      var html = '';
+
+      // Prev button
+      html += '<button class="page-btn' + (cur === 1 ? ' disabled' : '') + '" onclick="goToPage(' + (cur - 1) + ')"' + (cur === 1 ? ' disabled' : '') + '>← 前へ</button>';
+
+      // Page numbers
+      var pages = generatePageNumbers(cur, total);
+      for (var i = 0; i < pages.length; i++) {
+        var p = pages[i];
+        if (p === '...') {
+          html += '<span class="page-ellipsis">...</span>';
+        } else {
+          html += '<button class="page-btn' + (p === cur ? ' active' : '') + '" onclick="goToPage(' + p + ')">' + p + '</button>';
+        }
+      }
+
+      // Next button
+      html += '<button class="page-btn' + (cur === total ? ' disabled' : '') + '" onclick="goToPage(' + (cur + 1) + ')"' + (cur === total ? ' disabled' : '') + '>次へ →</button>';
+
+      container.innerHTML = html;
+
+      var start = (cur - 1) * paginationState.itemsPerPage + 1;
+      var end = Math.min(cur * paginationState.itemsPerPage, paginationState.totalItems);
+      info.textContent = paginationState.totalItems + '件中 ' + start + '〜' + end + '件を表示（' + total + 'ページ中 ' + cur + 'ページ目）';
+    }
+
+    function generatePageNumbers(current, total) {
+      var pages = [];
+      if (total <= 7) {
+        for (var i = 1; i <= total; i++) pages.push(i);
+        return pages;
+      }
+
+      pages.push(1);
+
+      if (current > 3) {
+        pages.push('...');
+      }
+
+      var start = Math.max(2, current - 1);
+      var end = Math.min(total - 1, current + 1);
+
+      if (current <= 3) {
+        end = Math.max(end, 4);
+      }
+      if (current >= total - 2) {
+        start = Math.min(start, total - 3);
+      }
+
+      for (var i = start; i <= end; i++) {
+        pages.push(i);
+      }
+
+      if (current < total - 2) {
+        pages.push('...');
+      }
+
+      pages.push(total);
+      return pages;
+    }
+
+    function goToPage(page) {
+      if (page < 1 || page > paginationState.totalPages) return;
+      paginationState.currentPage = page;
+      renderPagination();
+    }
+
+    renderPagination();
+
+    // ========================================
+    // 3. Bottom Navigation
+    // ========================================
+    var bottomNavContent = {
+      home: { icon: '🏠', title: 'ホーム', desc: 'おすすめのコンテンツが表示されます' },
+      search: { icon: '🔍', title: '検索', desc: 'キーワードでコンテンツを検索します' },
+      fav: { icon: '❤️', title: 'お気に入り', desc: '保存したアイテムが一覧で表示されます' },
+      profile: { icon: '👤', title: 'プロフィール', desc: 'アカウント設定と自分の情報を確認します' }
+    };
+
+    function switchBottomNav(el) {
+      var tab = el.getAttribute('data-tab');
+      var data = bottomNavContent[tab];
+
+      // ナビアイテムのactive切り替え
+      document.querySelectorAll('#bottomNav .bottom-nav-item').forEach(function(item) {
+        item.classList.remove('active');
+      });
+      el.classList.add('active');
+
+      // コンテンツ更新
+      var content = document.getElementById('phoneContent');
+      content.innerHTML =
+        '<div class="content-icon">' + data.icon + '</div>' +
+        '<div class="content-title">' + data.title + '</div>' +
+        '<div class="content-desc">' + data.desc + '</div>';
+    }
+
+    // ========================================
+    // 4. Stepper / Wizard
+    // ========================================
+    var wizardStep = 0;
+    var wizardTotalSteps = 3;
+
+    function updateStepper() {
+      var steps = document.querySelectorAll('#stepperIndicator .stepper-step');
+      var lines = document.querySelectorAll('#stepperIndicator .stepper-line');
+
+      steps.forEach(function(step, i) {
+        step.classList.remove('active', 'completed');
+        if (i < wizardStep) {
+          step.classList.add('completed');
+          step.querySelector('.stepper-number').textContent = '✓';
+        } else if (i === wizardStep) {
+          step.classList.add('active');
+          step.querySelector('.stepper-number').textContent = (i + 1).toString();
+        } else {
+          step.querySelector('.stepper-number').textContent = (i + 1).toString();
+        }
+      });
+
+      lines.forEach(function(line, i) {
+        line.classList.toggle('completed', i < wizardStep);
+      });
+
+      // パネル切り替え
+      for (var i = 0; i < wizardTotalSteps; i++) {
+        var panel = document.getElementById('wizardPanel' + i);
+        panel.classList.toggle('active', i === wizardStep);
+      }
+
+      // ボタン表示制御
+      var prevBtn = document.getElementById('wizPrev');
+      var nextBtn = document.getElementById('wizNext');
+
+      prevBtn.style.visibility = wizardStep === 0 ? 'hidden' : 'visible';
+
+      if (wizardStep === wizardTotalSteps - 1) {
+        nextBtn.textContent = '送信 ✓';
+        nextBtn.style.background = '#4caf50';
+      } else {
+        nextBtn.textContent = '次へ →';
+        nextBtn.style.background = '';
+      }
+    }
+
+    function wizardNext() {
+      if (wizardStep === wizardTotalSteps - 1) {
+        // 送信完了
+        alert('送信完了しました！（デモ）');
+        wizardStep = 0;
+        updateStepper();
+        return;
+      }
+
+      // Step 3に行く前にサマリーを更新
+      if (wizardStep === 1) {
+        document.getElementById('sumName').textContent = document.getElementById('wizName').value || '-';
+        document.getElementById('sumEmail').textContent = document.getElementById('wizEmail').value || '-';
+        document.getElementById('sumZip').textContent = document.getElementById('wizZip').value || '-';
+        document.getElementById('sumAddress').textContent = document.getElementById('wizAddress').value || '-';
+        document.getElementById('sumPhone').textContent = document.getElementById('wizPhone').value || '-';
+      }
+
+      wizardStep = Math.min(wizardStep + 1, wizardTotalSteps - 1);
+      updateStepper();
+    }
+
+    function wizardPrev() {
+      wizardStep = Math.max(wizardStep - 1, 0);
+      updateStepper();
+    }
+
+    updateStepper();
+
+    // ========================================
+    // 5. Mega Menu
+    // ========================================
+    function toggleMegaMenu() {
+      var menu = document.getElementById('megaMenu');
+      var trigger = document.querySelector('.mega-menu-trigger');
+      menu.classList.toggle('show');
+      trigger.classList.toggle('open');
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('#megaMenuWrapper')) {
+        var menu = document.getElementById('megaMenu');
+        var trigger = document.querySelector('.mega-menu-trigger');
+        if (menu) menu.classList.remove('show');
+        if (trigger) trigger.classList.remove('open');
+      }
+    });
+
+    // ========================================
+    // 6. Command Palette
+    // ========================================
+    var cmdItems = [
+      { group: 'ページ移動', icon: '🏠', title: 'ホーム', subtitle: 'トップページに移動', shortcut: ['⌘', '1'] },
+      { group: 'ページ移動', icon: '📊', title: 'ダッシュボード', subtitle: '分析データを確認', shortcut: ['⌘', '2'] },
+      { group: 'ページ移動', icon: '📝', title: 'プロジェクト', subtitle: 'プロジェクト一覧を表示', shortcut: ['⌘', '3'] },
+      { group: 'ページ移動', icon: '⚙️', title: '設定', subtitle: 'アカウント設定を開く', shortcut: ['⌘', ','] },
+      { group: 'アクション', icon: '📄', title: '新規ドキュメント', subtitle: '空のドキュメントを作成', shortcut: ['⌘', 'N'] },
+      { group: 'アクション', icon: '📁', title: '新規フォルダ', subtitle: 'フォルダを作成', shortcut: ['⌘', '⇧', 'N'] },
+      { group: 'アクション', icon: '👥', title: 'メンバーを招待', subtitle: 'チームにメンバーを追加', shortcut: [] },
+      { group: 'アクション', icon: '📤', title: 'エクスポート', subtitle: 'データをCSVで出力', shortcut: ['⌘', 'E'] },
+      { group: 'テーマ', icon: '🌙', title: 'ダークモード切替', subtitle: '画面の明るさを変更', shortcut: ['⌘', 'D'] },
+      { group: 'テーマ', icon: '🌐', title: '言語設定', subtitle: '表示言語を変更', shortcut: [] },
+      { group: 'ヘルプ', icon: '❓', title: 'ヘルプ', subtitle: 'ドキュメントを確認', shortcut: ['⌘', '?'] },
+      { group: 'ヘルプ', icon: '💬', title: 'フィードバック', subtitle: '改善要望を送る', shortcut: [] }
+    ];
+
+    var cmdSelectedIndex = 0;
+    var filteredItems = [];
+
+    function openCmdPalette() {
+      var overlay = document.getElementById('cmdOverlay');
+      overlay.classList.add('show');
+      var input = document.getElementById('cmdInput');
+      input.value = '';
+      input.focus();
+      cmdSelectedIndex = 0;
+      renderCmdResults('');
+    }
+
+    function closeCmdPalette(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('cmdOverlay').classList.remove('show');
+    }
+
+    function renderCmdResults(query) {
+      var container = document.getElementById('cmdResults');
+      query = query.toLowerCase().trim();
+
+      if (query) {
+        filteredItems = cmdItems.filter(function(item) {
+          return item.title.toLowerCase().indexOf(query) !== -1 ||
+                 item.subtitle.toLowerCase().indexOf(query) !== -1 ||
+                 item.group.toLowerCase().indexOf(query) !== -1;
+        });
+      } else {
+        filteredItems = cmdItems.slice();
+      }
+
+      if (filteredItems.length === 0) {
+        container.innerHTML = '<div class="cmd-no-results">「' + (query || '') + '」に一致する結果はありません</div>';
+        return;
+      }
+
+      // グループ分け
+      var groups = {};
+      filteredItems.forEach(function(item) {
+        if (!groups[item.group]) groups[item.group] = [];
+        groups[item.group].push(item);
+      });
+
+      var html = '';
+      var globalIdx = 0;
+
+      for (var groupName in groups) {
+        html += '<div class="cmd-group-label">' + groupName + '</div>';
+        var items = groups[groupName];
+        for (var i = 0; i < items.length; i++) {
+          var item = items[i];
+          var selected = globalIdx === cmdSelectedIndex ? ' selected' : '';
+          html += '<div class="cmd-item' + selected + '" data-idx="' + globalIdx + '" onclick="executeCmdItem(' + globalIdx + ')" onmouseenter="cmdSelectByMouse(' + globalIdx + ')">';
+          html += '<div class="cmd-icon">' + item.icon + '</div>';
+          html += '<div class="cmd-item-text">';
+          html += '<div class="cmd-title">' + highlightMatch(item.title, query) + '</div>';
+          html += '<div class="cmd-subtitle">' + item.subtitle + '</div>';
+          html += '</div>';
+          if (item.shortcut.length > 0) {
+            html += '<div class="cmd-shortcut">';
+            item.shortcut.forEach(function(k) {
+              html += '<kbd>' + k + '</kbd>';
+            });
+            html += '</div>';
+          }
+          html += '</div>';
+          globalIdx++;
+        }
+      }
+
+      container.innerHTML = html;
+
+      // 選択中の要素をスクロールに合わせる
+      var selectedEl = container.querySelector('.cmd-item.selected');
+      if (selectedEl) {
+        selectedEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function highlightMatch(text, query) {
+      if (!query) return text;
+      var idx = text.toLowerCase().indexOf(query);
+      if (idx === -1) return text;
+      return text.substring(0, idx) +
+             '<strong style="color:#667eea">' + text.substring(idx, idx + query.length) + '</strong>' +
+             text.substring(idx + query.length);
+    }
+
+    function filterCmdResults() {
+      var query = document.getElementById('cmdInput').value;
+      cmdSelectedIndex = 0;
+      renderCmdResults(query);
+    }
+
+    function cmdSelectByMouse(idx) {
+      cmdSelectedIndex = idx;
+      var items = document.querySelectorAll('#cmdResults .cmd-item');
+      items.forEach(function(item, i) {
+        item.classList.toggle('selected', i === idx);
+      });
+    }
+
+    function executeCmdItem(idx) {
+      var item = filteredItems[idx];
+      if (item) {
+        document.getElementById('cmdOverlay').classList.remove('show');
+        if (item.title === 'ダークモード切替') {
+          toggleDarkMode();
+        } else {
+          // デモ: 軽くフィードバック
+          showCmdFeedback(item.title + ' を実行しました');
+        }
+      }
+    }
+
+    function showCmdFeedback(message) {
+      var el = document.createElement('div');
+      el.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#323232;color:white;padding:12px 20px;border-radius:8px;z-index:3000;font-size:14px;animation:cmdSlide 0.2s ease;box-shadow:0 4px 12px rgba(0,0,0,0.2)';
+      el.textContent = message;
+      document.body.appendChild(el);
+      setTimeout(function() { el.remove(); }, 2000);
+    }
+
+    function handleCmdKeyboard(e) {
+      var totalVisible = filteredItems.length;
+      if (totalVisible === 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        cmdSelectedIndex = (cmdSelectedIndex + 1) % totalVisible;
+        updateCmdSelection();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        cmdSelectedIndex = (cmdSelectedIndex - 1 + totalVisible) % totalVisible;
+        updateCmdSelection();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        executeCmdItem(cmdSelectedIndex);
+      } else if (e.key === 'Escape') {
+        document.getElementById('cmdOverlay').classList.remove('show');
+      }
+    }
+
+    function updateCmdSelection() {
+      var items = document.querySelectorAll('#cmdResults .cmd-item');
+      items.forEach(function(item, i) {
+        item.classList.toggle('selected', i === cmdSelectedIndex);
+      });
+      var selectedEl = document.querySelector('#cmdResults .cmd-item.selected');
+      if (selectedEl) {
+        selectedEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    // Cmd+K / Ctrl+K でコマンドパレットを開く
+    document.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        var overlay = document.getElementById('cmdOverlay');
+        if (overlay.classList.contains('show')) {
+          overlay.classList.remove('show');
+        } else {
+          openCmdPalette();
+        }
+      }
+      // ESCで閉じる
+      if (e.key === 'Escape') {
+        document.getElementById('cmdOverlay').classList.remove('show');
+      }
+    });
+  </script>
+
+</body>
+</html>
